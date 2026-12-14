@@ -1,0 +1,6 @@
+numpy>=1.24
+matplotlib>=3.7
+pytest>=7.0
+# Optional, only for the real GPU engine (adaptbatch/gpu):
+# torch>=2.1
+# transformers>=4.40   # only used to download GPT-2 weights
