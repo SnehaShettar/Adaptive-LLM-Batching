@@ -1,0 +1,27 @@
+{
+  "active_output_length": "tfidf_ridge_v2",
+  "active_step_latency": null,
+  "history": [
+    {
+      "timestamp": 1797347891.2362711,
+      "action": "import",
+      "artifact_type": "output_length",
+      "model_id": "tfidf_ridge_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797347891.236671,
+      "action": "import",
+      "artifact_type": "step_latency",
+      "model_id": "residual_ridge_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797348361.147893,
+      "action": "activate",
+      "artifact_type": "output_length",
+      "previous": null,
+      "new": "tfidf_ridge_v2"
+    }
+  ]
+}

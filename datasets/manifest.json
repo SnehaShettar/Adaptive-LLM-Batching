@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "datasets": [
+    {
+      "id": "output_length_v2",
+      "name": "Curated Prompt Output-Length Dataset",
+      "source": "adaptbatch_v2_curated_prompts (schema compatible with LMSYS/WildChat/Dolly)",
+      "license": "MIT",
+      "target_definition": "Uncensored response_tokens (hit_max_tokens=False)",
+      "provenance": "Hash-grouped deduplicated splits preventing prompt leakage across train/val/cal/test.",
+      "file_path": "datasets/output_length/output_length_dataset.csv"
+    },
+    {
+      "id": "step_latency_measured_v2",
+      "name": "Instrumented PyTorch Step-Latency Dataset",
+      "source": "TorchExecutor (cpu)",
+      "license": "MIT",
+      "target_definition": "measured_step_s (real device execution seconds)",
+      "provenance": "Real wall-clock instrumented prefill, decode, and mixed batches with analytical baseline.",
+      "file_path": "datasets/step_latency/step_latency_measured.csv"
+    },
+    {
+      "id": "burstgpt_style_trace_v2",
+      "name": "BurstGPT-Style Bimodal Arrival Trace",
+      "source": "Synthetic Gamma-bursty arrival + log-normal prompt/output trace",
+      "license": "MIT",
+      "target_definition": "arrival_s, prompt_tokens, output_tokens (no fabricated hardware latency)",
+      "provenance": "Models bursty arrival spikes without conflating trace arrivals with GPU latency ground truth.",
+      "file_path": "datasets/workloads/burstgpt_style_trace.csv"
+    }
+  ]
+}
