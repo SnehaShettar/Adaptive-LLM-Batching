@@ -54,6 +54,27 @@ class Request:
     num_preemptions: int = 0
     predicted_output_len: Optional[float] = None
 
+    # ---- optional V2 live serving & semantic prediction metadata ------------
+    prompt_text: Optional[str] = None
+    correlation_id: Optional[str] = None
+    priority: int = 0
+    ttft_slo: Optional[float] = None
+    tpot_slo: Optional[float] = None
+    temperature: float = 0.0
+    top_p: float = 1.0
+    greedy: bool = True
+    eos_token_id: Optional[int] = None
+    eos_reached: bool = False
+    cancelled: bool = False
+    timed_out_live: bool = False
+    predicted_q10: Optional[float] = None
+    predicted_q50: Optional[float] = None
+    predicted_q90: Optional[float] = None
+    predicted_rank: Optional[float] = None
+    predicted_uncertainty: Optional[float] = None
+    predictor_version: Optional[str] = None
+    stop_reason: Optional[str] = None
+
     # ---- token accounting -------------------------------------------------
     @property
     def known_tokens(self) -> int:
@@ -69,7 +90,12 @@ class Request:
 
     @property
     def is_finished(self) -> bool:
-        return self.num_generated >= self.output_len
+        return (
+            self.cancelled
+            or self.timed_out_live
+            or self.eos_reached
+            or self.num_generated >= self.output_len
+        )
 
     @property
     def context_len(self) -> int:
