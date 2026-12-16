@@ -1,0 +1,5 @@
+{
+  "q_low_offset": -1.0277117490768433,
+  "q_high_offset": 0.8504245281219482,
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2"
+}

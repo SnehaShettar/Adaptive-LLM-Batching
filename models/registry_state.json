@@ -1,6 +1,6 @@
 {
-  "active_output_length": "tfidf_ridge_v2",
-  "active_step_latency": null,
+  "active_output_length": "kaggle_multi_tfidf_ridge_v2",
+  "active_step_latency": "residual_ridge_v2",
   "history": [
     {
       "timestamp": 1797347891.2362711,
@@ -22,6 +22,62 @@
       "artifact_type": "output_length",
       "previous": null,
       "new": "tfidf_ridge_v2"
+    },
+    {
+      "timestamp": 1797434505.3539999,
+      "action": "import",
+      "artifact_type": "output_length",
+      "model_id": "kaggle_multi_tfidf_ridge_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797434505.354551,
+      "action": "activate",
+      "artifact_type": "output_length",
+      "previous": "tfidf_ridge_v2",
+      "new": "kaggle_multi_tfidf_ridge_v2"
+    },
+    {
+      "timestamp": 1797434553.74862,
+      "action": "import",
+      "artifact_type": "step_latency",
+      "model_id": "residual_ridge_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797434553.748796,
+      "action": "activate",
+      "artifact_type": "step_latency",
+      "previous": null,
+      "new": "residual_ridge_v2"
+    },
+    {
+      "timestamp": 1797434581.3989398,
+      "action": "import",
+      "artifact_type": "output_length",
+      "model_id": "kaggle_multi_minilm_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797434581.835389,
+      "action": "import",
+      "artifact_type": "output_length",
+      "model_id": "kaggle_multi_distilbert_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797434605.020909,
+      "action": "import",
+      "artifact_type": "output_length",
+      "model_id": "kaggle_multi_minilm_v2",
+      "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797434605.523642,
+      "action": "import",
+      "artifact_type": "output_length",
+      "model_id": "kaggle_multi_distilbert_v2",
+      "version": "2.0.0"
     }
   ]
 }

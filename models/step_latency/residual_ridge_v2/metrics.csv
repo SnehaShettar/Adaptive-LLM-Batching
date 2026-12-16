@@ -1,3 +1,3 @@
 model,mape
-analytical_roofline,0.2582
-residual_ridge_v2,0.1705
+analytical_roofline,0.7428
+residual_ridge_v2,0.101

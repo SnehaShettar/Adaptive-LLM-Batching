@@ -15,10 +15,10 @@
   ],
   "target_definition": "log_latency_ratio",
   "target_inference_model": "universal",
-  "hardware_target": "cpu",
+  "hardware_target": "Tesla T4",
   "dataset_version": "v2.0.0",
   "evaluation_metrics": {
-    "residual_mape": 0.1705,
-    "analytical_mape": 0.2582
+    "residual_mape": 0.101,
+    "analytical_mape": 0.7428
   }
 }

@@ -71,16 +71,38 @@ class ModelManagementService:
         return self.registry.load_active_latency_model(cost_model)
 
     def list_training_runs(self) -> List[Dict[str, Any]]:
+        runs: List[Dict[str, Any]] = []
         if os.path.isfile(self.training_log_path):
             try:
                 with open(self.training_log_path) as f:
                     data = json.load(f)
                     if isinstance(data, list):
-                        return data
+                        runs.extend(data)
             except Exception:
                 pass
+        # Load Kaggle / Colab comparison tables if present
+        for fname, label in (
+            ("test_comparison_final.csv", "Kaggle Multi-Dataset Held-Out Test"),
+            ("val_comparison_all_models.csv", "Kaggle Multi-Dataset Validation (12 Families)"),
+        ):
+            fp = os.path.join(self.results_dir, fname)
+            if os.path.isfile(fp):
+                with open(fp) as f:
+                    csv_rows = list(csv.DictReader(f))
+                runs.append({
+                    "run_id": fname[:-4],
+                    "artifact_type": "output_length_comparison",
+                    "model_family": label,
+                    "dataset_version": "kaggle-multi-4datasets-v2",
+                    "hardware_target": "Tesla T4",
+                    "evaluation_metrics": {
+                        "models_evaluated": len(csv_rows),
+                        "best_mae": min(float(r["mae"]) for r in csv_rows if r.get("mae")),
+                    },
+                    "history_rows": csv_rows,
+                    "provenance": f"results/{fname}",
+                })
         # Also scan imported artifacts' metrics.csv for real recorded metrics
-        runs: List[Dict[str, Any]] = []
         reg = self.registry.list_models()
         for group in ("output_length", "step_latency"):
             for m in reg[group]:
