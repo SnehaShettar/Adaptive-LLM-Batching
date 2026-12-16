@@ -1,0 +1,46 @@
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      ADAPTBATCH_MODEL_ID: ${ADAPTBATCH_MODEL_ID:-tiny-random}
+      ADAPTBATCH_SCHEDULER: ${ADAPTBATCH_SCHEDULER:-harp}
+      ADAPTBATCH_NUM_BLOCKS: ${ADAPTBATCH_NUM_BLOCKS:-256}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///data/local/adaptbatch.db}
+    volumes:
+      - ../models:/app/models
+      - ../datasets:/app/datasets
+      - ../results:/app/results
+    profiles: ["dev", "gpu"]
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway
+    profiles: ["dev", "gpu"]
+
+  gateway-gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      ADAPTBATCH_MODEL_ID: ${ADAPTBATCH_MODEL_ID:-gpt2}
+      ADAPTBATCH_SCHEDULER: ${ADAPTBATCH_SCHEDULER:-harp}
+      ADAPTBATCH_NUM_BLOCKS: ${ADAPTBATCH_NUM_BLOCKS:-1024}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles: ["gpu-nvidia"]

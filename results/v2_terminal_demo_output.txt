@@ -1,0 +1,272 @@
+i=  - r= 1 REQUEST_RECEIVED             Received chat prompt (40 chars)
+i=  - r= 1 PROMPT_TOKENIZED             Tokenized into 12 tokens
+i=  - r= 1 OUTPUT_LENGTH_PREDICTED      Predicted output=16.0 tok  via 
+ema-v1-fallback
+i=  - r= 1 REQUEST_QUEUED               Queued req 1 (waiting=1)
+i=  1 r= - SCHEDULING_ITERATION_STARTED Iter #1: waiting=1, running=0
+i=  1 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 3 budget candidates; chosen=32
+i=  1 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=1/256, reserved=2, 
+free=255
+i=  1 r= - BATCH_SELECTED               Batch: 1 seqs, 12 prefill + 0 decode tok
+(budget=32)
+i=  - r= 2 REQUEST_RECEIVED             Received code prompt (31 chars)
+i=  - r= 2 PROMPT_TOKENIZED             Tokenized into 9 tokens
+i=  - r= 2 OUTPUT_LENGTH_PREDICTED      Predicted output=16.0 tok  via 
+ema-v1-fallback
+i=  - r= 3 REQUEST_RECEIVED             Received summarize prompt (58 chars)
+i=  - r= 3 PROMPT_TOKENIZED             Tokenized into 13 tokens
+i=  - r= 3 OUTPUT_LENGTH_PREDICTED      Predicted output=16.0 tok  via 
+ema-v1-fallback
+i=  - r= 4 REQUEST_RECEIVED             Received chat prompt (44 chars)
+i=  - r= 4 PROMPT_TOKENIZED             Tokenized into 12 tokens
+i=  - r= 4 OUTPUT_LENGTH_PREDICTED      Predicted output=16.0 tok  via 
+ema-v1-fallback
+i=  1 r= - PREFILL_EXECUTED             Executed 12 prefill tokens in 85.75 ms
+i=  1 r= 1 TOKEN_GENERATED              req 1 token #1: '\n'
+i=  1 r= - STEP_LATENCY_MEASURED        Step #1: measured=85.75ms, pred=21.69ms
+i=  1 r= - CONTROLLER_UPDATED           Controller mode=latency budget=32 
+kv=0.4%
+i=  - r= 2 REQUEST_QUEUED               Queued req 2 (waiting=1)
+i=  - r= 3 REQUEST_QUEUED               Queued req 3 (waiting=2)
+i=  - r= 4 REQUEST_QUEUED               Queued req 4 (waiting=3)
+i=  2 r= - SCHEDULING_ITERATION_STARTED Iter #2: waiting=3, running=1
+i=  2 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 4 budget candidates; chosen=35
+i=  2 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=4/256, reserved=2, 
+free=252
+i=  2 r= - BATCH_SELECTED               Batch: 4 seqs, 34 prefill + 1 decode tok
+(budget=35)
+i=  2 r= - PREFILL_EXECUTED             Executed 34 prefill tokens in 50.56 ms
+i=  2 r= - DECODE_EXECUTED              Executed 1 decode tokens in 50.56 ms
+i=  2 r= 1 TOKEN_GENERATED              req 1 token #2: '\n'
+i=  2 r= 2 TOKEN_GENERATED              req 2 token #1: ' return'
+i=  2 r= 3 TOKEN_GENERATED              req 3 token #1: '\n'
+i=  2 r= 4 TOKEN_GENERATED              req 4 token #1: '\n'
+i=  2 r= - STEP_LATENCY_MEASURED        Step #2: measured=50.56ms, pred=68.24ms
+i=  2 r= - CONTROLLER_UPDATED           Controller mode=latency budget=35 
+kv=1.6%
+i=  3 r= - SCHEDULING_ITERATION_STARTED Iter #3: waiting=0, running=4
+i=  3 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  3 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=4/256, reserved=2, 
+free=252
+i=  3 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  3 r= - DECODE_EXECUTED              Executed 4 decode tokens in 30.52 ms
+i=  3 r= 1 TOKEN_GENERATED              req 1 token #3: '\n'
+i=  3 r= 2 TOKEN_GENERATED              req 2 token #2: " '"
+i=  3 r= 3 TOKEN_GENERATED              req 3 token #2: '\n'
+i=  3 r= 4 TOKEN_GENERATED              req 4 token #2: '\n'
+i=  3 r= - STEP_LATENCY_MEASURED        Step #3: measured=30.52ms, pred=17.20ms
+i=  3 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=1.6%
+i=  4 r= - SCHEDULING_ITERATION_STARTED Iter #4: waiting=0, running=4
+i=  4 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  4 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=4/256, reserved=2, 
+free=252
+i=  4 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  4 r= - DECODE_EXECUTED              Executed 4 decode tokens in 73.00 ms
+i=  4 r= 1 TOKEN_GENERATED              req 1 token #4: '\n'
+i=  4 r= 2 TOKEN_GENERATED              req 2 token #3: " '"
+i=  4 r= 3 TOKEN_GENERATED              req 3 token #3: '\n'
+i=  4 r= 4 TOKEN_GENERATED              req 4 token #3: '\n'
+i=  4 r= - STEP_LATENCY_MEASURED        Step #4: measured=73.00ms, pred=17.70ms
+i=  4 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=1.6%
+i=  5 r= - SCHEDULING_ITERATION_STARTED Iter #5: waiting=0, running=4
+i=  5 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  5 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=4/256, reserved=2, 
+free=252
+i=  5 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  5 r= - DECODE_EXECUTED              Executed 4 decode tokens in 100.65 ms
+i=  5 r= 1 TOKEN_GENERATED              req 1 token #5: '\n'
+i=  5 r= 2 TOKEN_GENERATED              req 2 token #4: ' +'
+i=  5 r= 3 TOKEN_GENERATED              req 3 token #4: '\n'
+i=  5 r= 4 TOKEN_GENERATED              req 4 token #4: '\n'
+i=  5 r= - STEP_LATENCY_MEASURED        Step #5: measured=100.65ms, pred=19.88ms
+i=  5 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=1.6%
+i=  6 r= - SCHEDULING_ITERATION_STARTED Iter #6: waiting=0, running=4
+i=  6 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  6 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=6/256, reserved=2, 
+free=250
+i=  6 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  6 r= - DECODE_EXECUTED              Executed 4 decode tokens in 25.74 ms
+i=  6 r= 1 TOKEN_GENERATED              req 1 token #6: '\n'
+i=  6 r= 2 TOKEN_GENERATED              req 2 token #5: ' target'
+i=  6 r= 3 TOKEN_GENERATED              req 3 token #5: '\n'
+i=  6 r= 4 TOKEN_GENERATED              req 4 token #5: '\n'
+i=  6 r= - STEP_LATENCY_MEASURED        Step #6: measured=25.74ms, pred=21.95ms
+i=  6 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=2.3%
+i=  7 r= - SCHEDULING_ITERATION_STARTED Iter #7: waiting=0, running=4
+i=  7 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  7 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=7/256, reserved=2, 
+free=249
+i=  7 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  7 r= - DECODE_EXECUTED              Executed 4 decode tokens in 20.12 ms
+i=  7 r= 1 TOKEN_GENERATED              req 1 token #7: '\n'
+i=  7 r= 2 TOKEN_GENERATED              req 2 token #6: '.'
+i=  7 r= 3 TOKEN_GENERATED              req 3 token #6: '\n'
+i=  7 r= 4 TOKEN_GENERATED              req 4 token #6: '\n'
+i=  7 r= - STEP_LATENCY_MEASURED        Step #7: measured=20.12ms, pred=21.76ms
+i=  7 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=2.7%
+i=  8 r= - SCHEDULING_ITERATION_STARTED Iter #8: waiting=0, running=4
+i=  8 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  8 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=7/256, reserved=2, 
+free=249
+i=  8 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  8 r= - DECODE_EXECUTED              Executed 4 decode tokens in 19.68 ms
+i=  8 r= 1 TOKEN_GENERATED              req 1 token #8: '\n'
+i=  8 r= 2 TOKEN_GENERATED              req 2 token #7: 'get'
+i=  8 r= 3 TOKEN_GENERATED              req 3 token #7: '\n'
+i=  8 r= 4 TOKEN_GENERATED              req 4 token #7: '\n'
+i=  8 r= - STEP_LATENCY_MEASURED        Step #8: measured=19.68ms, pred=21.38ms
+i=  8 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=2.7%
+i=  9 r= - SCHEDULING_ITERATION_STARTED Iter #9: waiting=0, running=4
+i=  9 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i=  9 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=7/256, reserved=2, 
+free=249
+i=  9 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i=  9 r= - DECODE_EXECUTED              Executed 4 decode tokens in 17.69 ms
+i=  9 r= 1 TOKEN_GENERATED              req 1 token #9: '\n'
+i=  9 r= 2 TOKEN_GENERATED              req 2 token #8: '_'
+i=  9 r= 3 TOKEN_GENERATED              req 3 token #8: '\n'
+i=  9 r= 4 TOKEN_GENERATED              req 4 token #8: '\n'
+i=  9 r= - STEP_LATENCY_MEASURED        Step #9: measured=17.69ms, pred=21.03ms
+i=  9 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=2.7%
+i= 10 r= - SCHEDULING_ITERATION_STARTED Iter #10: waiting=0, running=4
+i= 10 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 10 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 10 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 10 r= - DECODE_EXECUTED              Executed 4 decode tokens in 17.42 ms
+i= 10 r= 1 TOKEN_GENERATED              req 1 token #10: '\n'
+i= 10 r= 2 TOKEN_GENERATED              req 2 token #9: 'search'
+i= 10 r= 3 TOKEN_GENERATED              req 3 token #9: '\n'
+i= 10 r= 4 TOKEN_GENERATED              req 4 token #9: '\n'
+i= 10 r= - STEP_LATENCY_MEASURED        Step #10: measured=17.42ms, pred=20.63ms
+i= 10 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=3.1%
+i= 11 r= - SCHEDULING_ITERATION_STARTED Iter #11: waiting=0, running=4
+i= 11 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 11 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 11 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 11 r= - DECODE_EXECUTED              Executed 4 decode tokens in 17.17 ms
+i= 11 r= 1 TOKEN_GENERATED              req 1 token #11: '\n'
+i= 11 r= 2 TOKEN_GENERATED              req 2 token #10: '('
+i= 11 r= 3 TOKEN_GENERATED              req 3 token #10: '\n'
+i= 11 r= 4 TOKEN_GENERATED              req 4 token #10: '\n'
+i= 11 r= - STEP_LATENCY_MEASURED        Step #11: measured=17.17ms, pred=20.25ms
+i= 11 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=3.1%
+i= 12 r= - SCHEDULING_ITERATION_STARTED Iter #12: waiting=0, running=4
+i= 12 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 12 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 12 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 12 r= - DECODE_EXECUTED              Executed 4 decode tokens in 17.08 ms
+i= 12 r= 1 TOKEN_GENERATED              req 1 token #12: '\n'
+i= 12 r= 2 TOKEN_GENERATED              req 2 token #11: 'arr'
+i= 12 r= 3 TOKEN_GENERATED              req 3 token #11: '\n'
+i= 12 r= 4 TOKEN_GENERATED              req 4 token #11: '\n'
+i= 12 r= - STEP_LATENCY_MEASURED        Step #12: measured=17.08ms, pred=19.89ms
+i= 12 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=3.1%
+i= 13 r= - SCHEDULING_ITERATION_STARTED Iter #13: waiting=0, running=4
+i= 13 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 13 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 13 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 13 r= - DECODE_EXECUTED              Executed 4 decode tokens in 16.76 ms
+i= 13 r= 1 TOKEN_GENERATED              req 1 token #13: '\n'
+i= 13 r= 2 TOKEN_GENERATED              req 2 token #12: ','
+i= 13 r= 3 TOKEN_GENERATED              req 3 token #12: '\n'
+i= 13 r= 4 TOKEN_GENERATED              req 4 token #12: '\n'
+i= 13 r= - STEP_LATENCY_MEASURED        Step #13: measured=16.76ms, pred=19.56ms
+i= 13 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=3.1%
+i= 14 r= - SCHEDULING_ITERATION_STARTED Iter #14: waiting=0, running=4
+i= 14 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 14 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 14 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 14 r= - DECODE_EXECUTED              Executed 4 decode tokens in 17.49 ms
+i= 14 r= 1 TOKEN_GENERATED              req 1 token #14: '\n'
+i= 14 r= 2 TOKEN_GENERATED              req 2 token #13: ' target'
+i= 14 r= 3 TOKEN_GENERATED              req 3 token #13: '\n'
+i= 14 r= 4 TOKEN_GENERATED              req 4 token #13: '\n'
+i= 14 r= - STEP_LATENCY_MEASURED        Step #14: measured=17.49ms, pred=19.25ms
+i= 14 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=3.1%
+i= 15 r= - SCHEDULING_ITERATION_STARTED Iter #15: waiting=0, running=4
+i= 15 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 15 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 15 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 15 r= - DECODE_EXECUTED              Executed 4 decode tokens in 16.70 ms
+i= 15 r= 1 TOKEN_GENERATED              req 1 token #15: '\n'
+i= 15 r= 2 TOKEN_GENERATED              req 2 token #14: '):'
+i= 15 r= 3 TOKEN_GENERATED              req 3 token #14: '\n'
+i= 15 r= 4 TOKEN_GENERATED              req 4 token #14: '\n'
+i= 15 r= - STEP_LATENCY_MEASURED        Step #15: measured=16.70ms, pred=18.99ms
+i= 15 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=3.1%
+i= 16 r= - SCHEDULING_ITERATION_STARTED Iter #16: waiting=0, running=4
+i= 16 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 16 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=8/256, reserved=2, 
+free=248
+i= 16 r= - BATCH_SELECTED               Batch: 4 seqs, 0 prefill + 4 decode tok 
+(budget=32)
+i= 16 r= - DECODE_EXECUTED              Executed 4 decode tokens in 17.22 ms
+i= 16 r= 1 TOKEN_GENERATED              req 1 token #16: '\n'
+i= 16 r= 2 TOKEN_GENERATED              req 2 token #15: ' return'
+i= 16 r= 3 TOKEN_GENERATED              req 3 token #15: '\n'
+i= 16 r= 4 TOKEN_GENERATED              req 4 token #15: '\n'
+i= 16 r= 1 REQUEST_COMPLETED            Completed req 1: 16 tok, TTFT=97.6ms, 
+TPOT=38.1ms, reason=max_tokens
+i= 16 r= - STEP_LATENCY_MEASURED        Step #16: measured=17.22ms, pred=18.72ms
+i= 16 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=2.3%
+i= 17 r= - SCHEDULING_ITERATION_STARTED Iter #17: waiting=0, running=3
+i= 17 r= - CANDIDATE_BUDGETS_EVALUATED  Evaluated 2 budget candidates; chosen=32
+i= 17 r= - KV_CACHE_CAPACITY_CHECKED    KV blocks: used=6/256, reserved=2, 
+free=250
+i= 17 r= - BATCH_SELECTED               Batch: 3 seqs, 0 prefill + 3 decode tok 
+(budget=32)
+i= 17 r= - DECODE_EXECUTED              Executed 3 decode tokens in 16.20 ms
+i= 17 r= 2 TOKEN_GENERATED              req 2 token #16: " '"
+i= 17 r= 3 TOKEN_GENERATED              req 3 token #16: '\n'
+i= 17 r= 4 TOKEN_GENERATED              req 4 token #16: '\n'
+i= 17 r= 2 REQUEST_COMPLETED            Completed req 2: 16 tok, TTFT=145.0ms, 
+TPOT=35.6ms, reason=max_tokens
+i= 17 r= 3 REQUEST_COMPLETED            Completed req 3: 16 tok, TTFT=143.2ms, 
+TPOT=35.6ms, reason=max_tokens
+i= 17 r= 4 REQUEST_COMPLETED            Completed req 4: 16 tok, TTFT=141.6ms, 
+TPOT=35.6ms, reason=max_tokens
+i= 17 r= - STEP_LATENCY_MEASURED        Step #17: measured=16.20ms, pred=18.42ms
+i= 17 r= - CONTROLLER_UPDATED           Controller mode=kv_protect budget=32 
+kv=0.0%
+            Live Concurrent Run (live_inference | harp | distilgpt2)            
+┏━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━┳━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━┓
+┃ req_id ┃ task     ┃ prompt_… ┃ num_gen… ┃ pred ┃ ttft_ms ┃ tpot_ms ┃ preemp… ┃
+┡━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━╇━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━┩
+│ 1      │ chat     │ 12       │ 16       │ 16.0 │ 97.6    │ 38.1    │ 0       │
+│ 2      │ code     │ 9        │ 16       │ 16.0 │ 145.0   │ 35.6    │ 0       │
+│ 3      │ summari… │ 13       │ 16       │ 16.0 │ 143.2   │ 35.6    │ 0       │
+│ 4      │ chat     │ 12       │ 16       │ 16.0 │ 141.6   │ 35.6    │ 0       │
+└────────┴──────────┴──────────┴──────────┴──────┴─────────┴─────────┴─────────┘

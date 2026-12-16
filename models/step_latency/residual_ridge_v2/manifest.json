@@ -1,0 +1,24 @@
+{
+  "schema_version": "2.0.0",
+  "artifact_type": "step_latency",
+  "model_id": "residual_ridge_v2",
+  "model_family": "residual_linear",
+  "version": "2.0.0",
+  "serialization": "npz",
+  "feature_names": [
+    "log1p_prefill",
+    "log1p_decode",
+    "log1p_seqs",
+    "ctx_stats",
+    "kv_util",
+    "log_analytical_s"
+  ],
+  "target_definition": "log_latency_ratio",
+  "target_inference_model": "universal",
+  "hardware_target": "cpu",
+  "dataset_version": "v2.0.0",
+  "evaluation_metrics": {
+    "residual_mape": 0.1705,
+    "analytical_mape": 0.2582
+  }
+}

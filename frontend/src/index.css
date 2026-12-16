@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 15px;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    background-attachment: fixed;
+  }
+}
+
+.studio-bg {
+  background-image:
+    radial-gradient(at 15% 10%, rgba(14, 165, 233, 0.09) 0px, transparent 50%),
+    radial-gradient(at 85% 15%, rgba(20, 184, 166, 0.08) 0px, transparent 48%),
+    radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.06) 0px, transparent 52%);
+}
+
+.dark .studio-bg {
+  background-image:
+    radial-gradient(at 15% 10%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
+    radial-gradient(at 85% 15%, rgba(20, 184, 166, 0.11) 0px, transparent 48%),
+    radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.09) 0px, transparent 52%);
+}
+
+.glass-panel {
+  @apply rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md shadow-sm
+         dark:border-slate-800/80 dark:bg-slate-900/70;
+}
+
+.glass-subtle {
+  @apply rounded-lg border border-slate-200/70 bg-slate-100/60 backdrop-blur-sm
+         dark:border-slate-800/70 dark:bg-slate-800/50;
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0.0",
+  "artifact_type": "output_length",
+  "model_id": "tfidf_ridge_v2",
+  "model_family": "tfidf_ridge",
+  "version": "2.0.0",
+  "serialization": "npz",
+  "feature_names": [
+    "log1p_prompt_len",
+    "char_len",
+    "word_count",
+    "cues",
+    "task_one_hot",
+    "tfidf"
+  ],
+  "target_definition": "log1p_output_tokens",
+  "target_inference_model": "universal",
+  "tokenizer_name": "heuristic_whitespace_tfidf",
+  "hardware_target": "universal",
+  "dataset_version": "v2.0.0",
+  "evaluation_metrics": {
+    "mae": 27.62,
+    "interval_coverage": 0.714
+  }
+}
