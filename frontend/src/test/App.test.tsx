@@ -66,7 +66,7 @@ beforeEach(() => {
   );
 });
 
-describe('AdaptiveBatch Studio routes', () => {
+describe('ATLAS routes', () => {
   it('renders Overview with live metrics and sidebar', async () => {
     const qc = new QueryClient();
     render(
@@ -77,6 +77,7 @@ describe('AdaptiveBatch Studio routes', () => {
       </QueryClientProvider>
     );
     expect(await screen.findByText('Platform Overview')).toBeInTheDocument();
+    expect(screen.getByText('ATLAS')).toBeInTheDocument();
     expect(screen.getByText('Live Inference Playground')).toBeInTheDocument();
     expect(screen.getByText('Adaptive Batching')).toBeInTheDocument();
   });

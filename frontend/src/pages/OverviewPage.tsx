@@ -160,24 +160,24 @@ export function OverviewPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200/80 text-xs uppercase text-slate-500 dark:border-slate-800">
-                  <th className="py-2 pr-4">ID</th>
-                  <th className="py-2 pr-4">Service</th>
-                  <th className="py-2 pr-4">Event</th>
-                  <th className="py-2 pr-4">Req / Iter</th>
-                  <th className="py-2">Message</th>
+                <tr className="border-b border-slate-300/80 text-sm uppercase text-slate-600">
+                  <th className="py-2.5 pr-4">ID</th>
+                  <th className="py-2.5 pr-4">Service</th>
+                  <th className="py-2.5 pr-4">Event</th>
+                  <th className="py-2.5 pr-4">Req / Iter</th>
+                  <th className="py-2.5">Message</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/50 dark:divide-slate-800/50">
+              <tbody className="divide-y divide-slate-200/70">
                 {(logs?.events ?? []).slice().reverse().map((ev) => (
-                  <tr key={String(ev.event_id)} className="hover:bg-slate-100/40 dark:hover:bg-slate-800/30">
-                    <td className="py-2 pr-4 font-mono text-xs text-slate-500">#{String(ev.event_id)}</td>
-                    <td className="py-2 pr-4 text-xs font-medium">{String(ev.service)}</td>
-                    <td className="py-2 pr-4 font-mono text-xs text-teal-600 dark:text-teal-400">{String(ev.event_type)}</td>
-                    <td className="py-2 pr-4 font-mono text-xs text-slate-500">
+                  <tr key={String(ev.event_id)} className="hover:bg-white/60">
+                    <td className="py-2.5 pr-4 font-mono text-sm text-slate-600">#{String(ev.event_id)}</td>
+                    <td className="py-2.5 pr-4 text-sm font-semibold">{String(ev.service)}</td>
+                    <td className="py-2.5 pr-4 font-mono text-sm font-semibold text-teal-700">{String(ev.event_type)}</td>
+                    <td className="py-2.5 pr-4 font-mono text-sm text-slate-600">
                       {ev.req_id != null ? `req ${String(ev.req_id)}` : ev.iteration != null ? `iter ${String(ev.iteration)}` : '—'}
                     </td>
-                    <td className="py-2 text-xs text-slate-700 dark:text-slate-300">{String(ev.message)}</td>
+                    <td className="py-2.5 text-sm text-slate-800">{String(ev.message)}</td>
                   </tr>
                 ))}
               </tbody>
