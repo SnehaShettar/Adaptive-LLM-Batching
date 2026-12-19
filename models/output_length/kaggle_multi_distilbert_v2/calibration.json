@@ -1,0 +1,5 @@
+{
+  "q_low_offset": -0.9525249600410461,
+  "q_high_offset": 0.8682352304458618,
+  "encoder": "distilbert-base-uncased"
+}

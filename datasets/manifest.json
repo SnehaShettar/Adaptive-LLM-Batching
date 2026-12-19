@@ -2,6 +2,15 @@
   "version": "2.0.0",
   "datasets": [
     {
+      "id": "kaggle_multi_4datasets_v2",
+      "name": "Kaggle Real Multi-Dataset Output-Length Corpus (4 Sources)",
+      "source": "databricks/databricks-dolly-15k + OpenAssistant/oasst1 + tatsu-lab/alpaca + iamtarun/python_code_instructions_18k_alpaca",
+      "license": "CC-BY-SA-3.0 / Apache-2.0 / CC-BY-NC-4.0 / MIT (per-source documented)",
+      "target_definition": "Uncensored GPT-2 response_tokens (hit_max_tokens=False)",
+      "provenance": "39,952 deduplicated real prompt-response pairs hash-split (70/10/10/10 train/val/calibration/test) on Kaggle Tesla T4.",
+      "file_path": "datasets/output_length/real_multi_dataset_output_length.parquet"
+    },
+    {
       "id": "output_length_v2",
       "name": "Curated Prompt Output-Length Dataset",
       "source": "adaptbatch_v2_curated_prompts (schema compatible with LMSYS/WildChat/Dolly)",
@@ -13,10 +22,10 @@
     {
       "id": "step_latency_measured_v2",
       "name": "Instrumented PyTorch Step-Latency Dataset",
-      "source": "TorchExecutor (cpu)",
+      "source": "TorchExecutor (Tesla T4 CUDA)",
       "license": "MIT",
       "target_definition": "measured_step_s (real device execution seconds)",
-      "provenance": "Real wall-clock instrumented prefill, decode, and mixed batches with analytical baseline.",
+      "provenance": "Real wall-clock / CUDA-synchronized instrumented prefill, decode, and mixed batches with analytical baseline.",
       "file_path": "datasets/step_latency/step_latency_measured.csv"
     },
     {

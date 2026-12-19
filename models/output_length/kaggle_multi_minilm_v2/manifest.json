@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0.0",
+  "artifact_type": "output_length",
+  "model_id": "kaggle_multi_minilm_v2",
+  "model_family": "minilm_head",
+  "version": "2.0.0",
+  "serialization": "safetensors",
+  "feature_names": [
+    "prompt_text_tokens"
+  ],
+  "target_definition": "log1p_output_tokens",
+  "target_inference_model": "universal",
+  "tokenizer_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "hardware_target": "Tesla T4",
+  "dataset_version": "kaggle-multi-4datasets-v2",
+  "evaluation_metrics": {
+    "model": "FineTuned MiniLM (Test)",
+    "mae": 55.24,
+    "rmse": 99.12,
+    "medae": 28.47,
+    "spearman": 0.722,
+    "kendall": 0.536,
+    "pinball_avg": 14.88,
+    "cov_80": 0.801,
+    "width": 183.9,
+    "overhead_ms": 1.2998
+  }
+}

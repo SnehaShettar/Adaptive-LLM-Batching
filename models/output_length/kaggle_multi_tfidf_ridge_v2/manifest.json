@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0.0",
+  "artifact_type": "output_length",
+  "model_id": "kaggle_multi_tfidf_ridge_v2",
+  "model_family": "tfidf_ridge",
+  "version": "2.0.0",
+  "serialization": "npz",
+  "feature_names": [
+    "log1p_prompt_len",
+    "cues",
+    "task_one_hot",
+    "tfidf_1024"
+  ],
+  "target_definition": "log1p_output_tokens",
+  "target_inference_model": "universal",
+  "hardware_target": "universal",
+  "dataset_version": "kaggle-multi-4datasets-v2",
+  "evaluation_metrics": {
+    "model": "TF-IDF+Ridge (Multi-Dataset Test)",
+    "mae": 63.08,
+    "rmse": 113.02,
+    "medae": 31.73,
+    "spearman": 0.577,
+    "kendall": 0.411,
+    "pinball_avg": 16.99,
+    "cov_80": 0.803,
+    "width": 202.2,
+    "overhead_ms": 0.1092
+  }
+}

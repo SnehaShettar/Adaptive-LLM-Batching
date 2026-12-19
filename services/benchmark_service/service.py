@@ -335,6 +335,21 @@ class BenchmarkService:
         self._last_profile = result
         return result
 
+    @staticmethod
+    def _compute_distribution(vals: np.ndarray, col: str) -> Dict[str, Any]:
+        hist, edges = np.histogram(vals, bins=min(10, max(3, int(np.sqrt(vals.size)))))
+        return {
+            "column": col,
+            "min": float(vals.min()),
+            "median": float(np.median(vals)),
+            "p90": float(np.percentile(vals, 90)),
+            "max": float(vals.max()),
+            "bins": [
+                {"range": f"{edges[i]:.1f}-{edges[i+1]:.1f}", "count": int(hist[i])}
+                for i in range(len(hist))
+            ],
+        }
+
     # ---- Dataset Explorer -------------------------------------------------
     def list_datasets(self) -> Dict[str, Any]:
         manifest_path = os.path.join(self.datasets_dir, "manifest.json")
@@ -348,29 +363,37 @@ class BenchmarkService:
         for ds in manifest.get("datasets", []):
             item = dict(ds)
             fp = ds.get("file_path")
-            if fp and os.path.isfile(fp):
+            if fp and os.path.isfile(fp) and fp.endswith(".parquet"):
+                try:
+                    import pandas as pd
+                    df = pd.read_parquet(fp)
+                    item["num_samples"] = int(len(df))
+                    item["columns"] = [str(c) for c in df.columns]
+                    preview_df = df.head(15).copy()
+                    for col in preview_df.columns:
+                        preview_df[col] = preview_df[col].astype(str).str.slice(0, 240)
+                    item["preview"] = preview_df.to_dict(orient="records")
+                    for col in ("response_tokens", "prompt_tokens", "measured_step_s"):
+                        if col in df.columns:
+                            vals = df[col].dropna().to_numpy(dtype=float)
+                            if vals.size:
+                                item["distribution"] = self._compute_distribution(vals, col)
+                                break
+                    if "split" in df.columns:
+                        item["splits"] = {str(k): int(v) for k, v in df["split"].value_counts().items()}
+                except Exception:
+                    item["preview"] = []
+            elif fp and os.path.isfile(fp):
                 with open(fp) as f:
                     rows = list(csv.DictReader(f))
                 item["num_samples"] = len(rows)
                 item["columns"] = list(rows[0].keys()) if rows else []
                 item["preview"] = rows[:15]
-                # Compute quick distribution stats for numeric length/latency columns
                 for col in ("response_tokens", "prompt_tokens", "measured_step_s"):
                     if rows and col in rows[0]:
                         vals = np.array([float(r[col]) for r in rows if r.get(col) not in ("", None)])
                         if vals.size:
-                            hist, edges = np.histogram(vals, bins=min(10, max(3, int(np.sqrt(vals.size)))))
-                            item["distribution"] = {
-                                "column": col,
-                                "min": float(vals.min()),
-                                "median": float(np.median(vals)),
-                                "p90": float(np.percentile(vals, 90)),
-                                "max": float(vals.max()),
-                                "bins": [
-                                    {"range": f"{edges[i]:.1f}-{edges[i+1]:.1f}", "count": int(hist[i])}
-                                    for i in range(len(hist))
-                                ],
-                            }
+                            item["distribution"] = self._compute_distribution(vals, col)
                             break
                 if rows and "split" in rows[0]:
                     splits: Dict[str, int] = {}

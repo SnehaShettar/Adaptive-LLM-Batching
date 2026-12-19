@@ -1,0 +1,4 @@
+model,mae,rmse,medae,spearman,kendall,pinball_avg,cov_80,width,overhead_ms
+TF-IDF+Ridge (Multi-Dataset Test),63.08,113.02,31.73,0.577,0.411,16.99,0.803,202.2,0.1092
+FineTuned MiniLM (Test),55.24,99.12,28.47,0.722,0.536,14.88,0.801,183.9,1.2998
+FineTuned DistilBERT (Test),54.39,100.1,27.38,0.742,0.552,14.39,0.795,174.4,4.0919

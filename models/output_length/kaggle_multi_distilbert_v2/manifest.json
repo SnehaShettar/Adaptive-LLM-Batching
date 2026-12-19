@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0.0",
+  "artifact_type": "output_length",
+  "model_id": "kaggle_multi_distilbert_v2",
+  "model_family": "distilbert_multihead",
+  "version": "2.0.0",
+  "serialization": "safetensors",
+  "feature_names": [
+    "prompt_text_tokens"
+  ],
+  "target_definition": "log1p_output_tokens",
+  "target_inference_model": "universal",
+  "tokenizer_name": "distilbert-base-uncased",
+  "hardware_target": "Tesla T4",
+  "dataset_version": "kaggle-multi-4datasets-v2",
+  "evaluation_metrics": {
+    "model": "FineTuned DistilBERT (Test)",
+    "mae": 54.39,
+    "rmse": 100.1,
+    "medae": 27.38,
+    "spearman": 0.742,
+    "kendall": 0.552,
+    "pinball_avg": 14.39,
+    "cov_80": 0.795,
+    "width": 174.4,
+    "overhead_ms": 4.0919
+  }
+}

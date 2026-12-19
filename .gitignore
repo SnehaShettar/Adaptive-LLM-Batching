@@ -16,3 +16,4 @@ data/local/
 *.sqlite3
 *.log
 artifacts_tmp/
+*.safetensors

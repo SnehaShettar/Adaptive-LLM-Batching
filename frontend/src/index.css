@@ -4,35 +4,72 @@
 
 @layer base {
   html {
-    font-size: 15px;
+    font-size: 16px;
+    font-family: Arial, 'Helvetica Neue', Helvetica, system-ui, sans-serif;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+    @apply text-slate-900 antialiased;
     background-attachment: fixed;
   }
 }
 
-.studio-bg {
+/* Theme 1 (Default): Cool White with crisp grey architectural grid */
+.atlas-bg-grid {
+  background-color: #f8fafc;
   background-image:
-    radial-gradient(at 15% 10%, rgba(14, 165, 233, 0.09) 0px, transparent 50%),
-    radial-gradient(at 85% 15%, rgba(20, 184, 166, 0.08) 0px, transparent 48%),
-    radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.06) 0px, transparent 52%);
+    linear-gradient(to right, rgba(148, 163, 184, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.24) 1px, transparent 1px),
+    radial-gradient(at 20% 10%, rgba(226, 232, 240, 0.65) 0px, transparent 55%),
+    radial-gradient(at 85% 90%, rgba(241, 245, 249, 0.8) 0px, transparent 55%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
 }
 
-.dark .studio-bg {
+/* Theme 2: Simple & Pastel Pop */
+.atlas-bg-pastel {
+  background-color: #fdfaff;
   background-image:
-    radial-gradient(at 15% 10%, rgba(14, 165, 233, 0.14) 0px, transparent 50%),
-    radial-gradient(at 85% 15%, rgba(20, 184, 166, 0.11) 0px, transparent 48%),
-    radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.09) 0px, transparent 52%);
+    radial-gradient(at 12% 14%, rgba(167, 243, 208, 0.45) 0px, transparent 48%),
+    radial-gradient(at 85% 12%, rgba(186, 230, 253, 0.50) 0px, transparent 48%),
+    radial-gradient(at 78% 85%, rgba(251, 207, 232, 0.45) 0px, transparent 50%),
+    radial-gradient(at 18% 82%, rgba(221, 214, 254, 0.48) 0px, transparent 50%);
+  background-attachment: fixed;
 }
 
 .glass-panel {
-  @apply rounded-xl border border-slate-200/80 bg-white/75 backdrop-blur-md shadow-sm
-         dark:border-slate-800/80 dark:bg-slate-900/70;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    0 8px 30px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.theme-grid .glass-panel {
+  border-color: rgba(203, 213, 225, 0.78);
+  background: rgba(255, 255, 255, 0.74);
+}
+
+.theme-pastel .glass-panel {
+  border-color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 10px 32px rgba(139, 92, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 .glass-subtle {
-  @apply rounded-lg border border-slate-200/70 bg-slate-100/60 backdrop-blur-sm
-         dark:border-slate-800/70 dark:bg-slate-800/50;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(203, 213, 225, 0.65);
+  background: rgba(248, 250, 252, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.theme-pastel .glass-subtle {
+  border-color: rgba(221, 214, 254, 0.7);
+  background: rgba(255, 255, 255, 0.56);
 }
