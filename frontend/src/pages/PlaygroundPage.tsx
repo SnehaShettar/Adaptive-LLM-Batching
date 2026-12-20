@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Play, Send, Sparkles, Square, Zap } from 'lucide-react';
-import { apiFetch, StatusSnapshot } from '../api/client';
-import { ErrorBanner, PageHeader, SectionCard, StatusPill } from '../components/GlassUI';
+import React, { useRef, useState } from 'react';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  ArrowDown, Box, CircleCheck, Clock3, Cpu, Layers, LoaderCircle, Radio, Send,
+  SlidersHorizontal, Square, Terminal, Workflow, Zap,
+} from 'lucide-react';
+import { apiFetch, responseError, StatusSnapshot } from '../api/client';
+import { useRuntime } from '../api/runtime';
+import { LiveExecution } from '../components/LiveExecution';
+import { Gold } from '../components/Star';
+import './playground.css';
 
-interface ReqSummary {
+export interface ReqSummary {
   req_id: number;
   correlation_id: string;
   task: string;
@@ -25,6 +31,9 @@ interface ReqSummary {
   tpot_s: number | null;
   e2e_s: number | null;
   stop_reason: string | null;
+  cancelled?: boolean;
+  timed_out?: boolean;
+  error?: string | null;
 }
 
 const PRESET_CONCURRENT_PROMPTS = [
@@ -34,334 +43,372 @@ const PRESET_CONCURRENT_PROMPTS = [
   { task: 'chat', max_output_tokens: 32, priority: -1, prompt_text: 'The roofline compute-to-memory knee in GPU scheduling occurs when' },
 ];
 
+interface Model {
+  model_id: string;
+  approx_params: string;
+  notes: string;
+  smoke_only: boolean;
+  max_context: number;
+}
+
+type StreamEvent =
+  | { type: 'queued' | 'completed'; request: ReqSummary }
+  | { type: 'token'; req_id: number; num_generated: number; full_text: string };
+
+function samplingOptions(fields: FormData) {
+  const temperature = Number(fields.get('temperature'));
+  return {
+    temperature,
+    top_p: 1,
+    greedy: temperature === 0,
+    ttft_slo: Number(fields.get('ttft_slo')),
+    tpot_slo: Number(fields.get('tpot_slo')),
+  };
+}
+
+// The gateway may split a single JSON event (or a UTF-8 character) across reads.
+async function streamPrompt(fields: FormData, onEvent: (event: StreamEvent) => void) {
+  const res = await fetch('/api/v1/inference/submit/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt_text: fields.get('prompt_text'),
+      task: fields.get('task'),
+      max_output_tokens: Number(fields.get('max_output_tokens')),
+      priority: Number(fields.get('priority')),
+      ...samplingOptions(fields),
+    }),
+  });
+  if (!res.ok) throw await responseError(res);
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error('The server did not return a response stream.');
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let completed = false;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split(/\r?\n\r?\n/);
+    buffer = events.pop() ?? '';
+    for (const line of events) {
+      if (!line.startsWith('data:')) continue;
+      const event: StreamEvent = JSON.parse(line.slice(5));
+      onEvent(event);
+      if (event.type === 'completed') completed = true;
+    }
+  }
+  if (!completed) throw new Error('The response stream closed before completion. Check the request status below.');
+}
+
+// Use the live token text between history polls, retaining the latest measured timings.
+function withStream(history: ReqSummary[], stream: ReqSummary | null) {
+  if (!stream) return history;
+  const index = history.findIndex(r => r.correlation_id === stream.correlation_id);
+  if (index < 0) return [stream, ...history];
+  const current = history[index];
+  if (current.state === 'finished' || current.num_generated > stream.num_generated) return history;
+  const next = history.slice();
+  next[index] = stream.state === 'finished' ? stream : {
+    ...current,
+    num_generated: stream.num_generated,
+    generated_text: stream.generated_text,
+    state: stream.num_generated > current.num_generated ? stream.state : current.state,
+  };
+  return next;
+}
+
+function RuntimeStrip({ status, modelStatus }: { status?: StatusSnapshot; modelStatus?: string }) {
+  return (
+    <dl className="pg-runtime atlas-card">
+      <div><dt><Layers /> Policy</dt><dd>{status?.scheduler ?? '—'}</dd></div>
+      <div><dt><Box /> Model</dt><dd>{modelStatus ?? status?.model_id ?? '—'}</dd></div>
+      <div><dt><Cpu /> Device</dt><dd>{status?.device?.toUpperCase() ?? '—'}</dd></div>
+      <div><dt><Workflow /> Executor</dt><dd>{status?.backend ?? '—'}</dd></div>
+      <div>
+        <dt><Radio /> Predictor {status?.fallback_active && <span>Fallback active</span>}</dt>
+        <dd>{status?.predictor ?? '—'}</dd>
+      </div>
+    </dl>
+  );
+}
+
+function milliseconds(seconds: number | null) {
+  return seconds == null ? '—' : `${(seconds * 1000).toFixed(1)} ms`;
+}
+
+function RequestCard({ request: r, prompt, streaming, disabled, cancel }: {
+  request: ReqSummary;
+  prompt?: string;
+  streaming: boolean;
+  disabled: boolean;
+  cancel: () => void;
+}) {
+  const cancelled = r.cancelled || r.stop_reason === 'cancelled';
+  const failed = r.timed_out || r.stop_reason === 'timeout' || r.error || r.state === 'failed';
+  const state = failed ? 'failed' : cancelled ? 'cancelled' : streaming ? 'streaming' : r.state;
+  const canCancel = !failed && !cancelled && (r.state === 'running' || r.state === 'waiting');
+  return (
+    <article className="pg-request" aria-label={`Request #${r.req_id}`}>
+      <div className="pg-request-head">
+        <h3>#{r.req_id}</h3>
+        <span className="pg-state" data-state={state}>{state}</span>
+        <span>{r.task}</span>
+        <span>Priority {r.priority}</span>
+        {r.stop_reason && <span>{r.stop_reason}</span>}
+        {canCancel && (
+          <button type="button" disabled={disabled} onClick={cancel} title={`Cancel request #${r.req_id}`}>
+            <Square size={12} /> Cancel
+          </button>
+        )}
+      </div>
+      {r.error && <p className="pg-error" role="alert">{r.error}</p>}
+      <div className="pg-request-info">
+        <span>{!prompt && Array.from(r.prompt_text).length === 240 ? 'Prompt preview' : 'Prompt'} · {r.prompt_len} tokens</span>
+        <span>
+          Predicted output · {r.predicted_output_len?.toFixed(0) ?? '—'}
+          {r.predicted_q10 != null && r.predicted_q90 != null &&
+            ` [${r.predicted_q10.toFixed(0)}–${r.predicted_q90.toFixed(0)}]`} tokens
+        </span>
+      </div>
+      <p className="pg-prompt">{prompt ?? r.prompt_text}</p>
+      {r.generated_text && <pre aria-label="Generated response">{r.generated_text}</pre>}
+      <div className="pg-performance">
+        <span>Output <strong>{r.num_generated} / {r.max_output_tokens} tokens</strong></span>
+        {r.num_generated != null && r.max_output_tokens > 0 && (
+          <progress aria-label="Output tokens" value={r.num_generated} max={r.max_output_tokens} />
+        )}
+        <span>TTFT <strong>{milliseconds(r.ttft_s)}</strong></span>
+        <span>TPOT <strong>{milliseconds(r.tpot_s)}</strong></span>
+        <span>End to end <strong>{milliseconds(r.e2e_s)}</strong></span>
+      </div>
+    </article>
+  );
+}
+
 export function PlaygroundPage() {
   const qc = useQueryClient();
-  const [promptText, setPromptText] = useState(
-    'Adaptive token budgeting balances time-to-first-token and time-per-output-token by'
-  );
-  const [task, setTask] = useState<'chat' | 'summarize' | 'code' | 'reasoning'>('chat');
-  const [maxTokens, setMaxTokens] = useState(32);
-  const [temperature, setTemperature] = useState(0.7);
-  const [topP, setTopP] = useState(1.0);
-  const [priority, setPriority] = useState(0);
-  const [ttftSlo, setTtftSlo] = useState(2.0);
-  const [tpotSlo, setTpotSlo] = useState(0.10);
-  const [streamingText, setStreamingText] = useState('');
-  const [streamingReqId, setStreamingReqId] = useState<number | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const { status, error, modelUnconfirmed } = useRuntime();
+  const switching = useIsMutating({ mutationKey: ['switch-model'] }) > 0;
+  const [stream, setStream] = useState<ReqSummary | null>(null);
+  // The gateway returns 240-character prompt previews. Keep local submissions in memory only.
+  const prompts = useRef(new Map<string, string>());
 
-  const { data: status } = useQuery<StatusSnapshot>({
-    queryKey: ['status'],
-    queryFn: () => apiFetch<StatusSnapshot>('/api/v1/status'),
-    refetchInterval: 1500,
-  });
-
-  const { data: supported } = useQuery<{ models: Array<{ model_id: string; approx_params: string; notes: string }> }>({
+  const supported = useQuery<{ models: Model[] }>({
     queryKey: ['supported-models'],
     queryFn: () => apiFetch('/api/v1/models/supported'),
+    refetchInterval: query => query.state.error ? 5000 : false,
   });
 
-  const { data: reqList } = useQuery<{ requests: ReqSummary[] }>({
+  const history = useQuery<{ requests: ReqSummary[] }>({
     queryKey: ['live-requests'],
     queryFn: () => apiFetch('/api/v1/inference/requests?limit=25'),
     refetchInterval: 600,
   });
+  const refreshRequests = () => Promise.all([
+    qc.invalidateQueries({ queryKey: ['live-requests'] }),
+    qc.invalidateQueries({ queryKey: ['status'] }),
+  ]);
 
-  const switchModelMut = useMutation({
+  const switchModel = useMutation({
+    mutationKey: ['switch-model'],
     mutationFn: (model_id: string) =>
-      apiFetch('/api/v1/settings', {
+      apiFetch<StatusSnapshot>('/api/v1/settings', {
         method: 'POST',
         body: JSON.stringify({ model_id, note: 'Switched model from Playground' }),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['status'] }),
-    onError: (e: Error) => setErr(e.message),
+    // The engine sets model_id before constructing its adapter. Keep the
+    // warning across navigation if the failed ID is still reported by status.
+    onError: (_, modelId) => sessionStorage.setItem('atlas_failed_model', modelId),
+    onSuccess: () => {
+      sessionStorage.removeItem('atlas_failed_model');
+      void qc.invalidateQueries({ queryKey: ['settings'] });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['status'] }),
   });
 
-  const batchMut = useMutation({
-    mutationFn: () =>
-      apiFetch('/api/v1/inference/batch', {
+  const batch = useMutation({
+    mutationFn: (fields: FormData) =>
+      apiFetch<{ requests: { error?: string; correlation_id: string }[] }>('/api/v1/inference/batch', {
         method: 'POST',
         body: JSON.stringify({
-          requests: PRESET_CONCURRENT_PROMPTS.map((p) => ({
-            ...p,
-            temperature,
-            top_p: topP,
-            greedy: temperature === 0,
-            ttft_slo: ttftSlo,
-            tpot_slo: tpotSlo,
-          })),
+          requests: PRESET_CONCURRENT_PROMPTS.map(p => ({ ...p, ...samplingOptions(fields) })),
         }),
       }),
-    onSuccess: () => {
-      setErr(null);
-      qc.invalidateQueries({ queryKey: ['live-requests'] });
-    },
-    onError: (e: Error) => setErr(e.message),
+    onSettled: refreshRequests,
   });
 
-  const cancelMut = useMutation({
+  const cancel = useMutation({
     mutationFn: (reqId: number) =>
       apiFetch(`/api/v1/inference/cancel/${reqId}`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['live-requests'] }),
+    onSettled: refreshRequests,
   });
 
-  async function handleStreamSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setErr(null);
-    setStreamingText('');
-    setStreamingReqId(null);
-    try {
-      const res = await fetch('/api/v1/inference/submit/stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt_text: promptText,
-          task,
-          max_output_tokens: maxTokens,
-          temperature,
-          top_p: topP,
-          greedy: temperature === 0,
-          priority,
-          ttft_slo: ttftSlo,
-          tpot_slo: tpotSlo,
-        }),
-      });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({ detail: res.statusText }));
-        throw new Error(j.detail || 'Submission failed');
-      }
-      const reader = res.body?.getReader();
-      if (!reader) return;
-      const decoder = new TextDecoder();
-      let buf = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const parts = buf.split('\n\n');
-        buf = parts.pop() || '';
-        for (const chunk of parts) {
-          if (!chunk.startsWith('data: ')) continue;
-          const payload = JSON.parse(chunk.slice(6));
-          if (payload.type === 'queued' && payload.request?.req_id) {
-            setStreamingReqId(payload.request.req_id);
-          } else if (payload.type === 'token') {
-            setStreamingText(payload.full_text ?? '');
-          }
-          qc.invalidateQueries({ queryKey: ['live-requests'] });
+  const submit = useMutation({
+    mutationFn: (fields: FormData) => streamPrompt(fields, event => {
+      if (event.type === 'token') {
+        setStream(current => current?.req_id === event.req_id ? {
+          ...current, generated_text: event.full_text, num_generated: event.num_generated, state: 'running',
+        } : current);
+      } else {
+        setStream(event.request);
+        if (event.type === 'queued') {
+          prompts.current.set(event.request.correlation_id, String(fields.get('prompt_text')));
+          if (prompts.current.size > 25) prompts.current.delete(prompts.current.keys().next().value!);
+          void refreshRequests();
         }
       }
-    } catch (e) {
-      setErr((e as Error).message);
+    }),
+    onSettled: async () => {
+      await refreshRequests();
+      setStream(null);
+    },
+  });
+
+  const runtime = error ? undefined : status;
+  const models = supported.data?.models ?? [];
+  const modelId = switchModel.isPending ? switchModel.variables : runtime?.model_id;
+  const model = models.find(m => m.model_id === modelId);
+  const requests = withStream(history.data?.requests ?? [], stream);
+  const busy = submit.isPending || batch.isPending || !!runtime?.active_requests || !!runtime?.waiting_requests
+    || requests.some(r => r.state === 'waiting' || r.state === 'running');
+  const unconfirmed = modelUnconfirmed || (switchModel.isError && switchModel.variables === modelId);
+  const disabled = !runtime || switching || unconfirmed;
+
+  function sendBatch(form: HTMLFormElement) {
+    // The four presets supply their own prompts, limits, tasks and priorities.
+    for (const name of ['temperature', 'ttft_slo', 'tpot_slo']) {
+      if (!(form.elements.namedItem(name) as HTMLInputElement).reportValidity()) return;
     }
+    batch.mutate(new FormData(form));
   }
 
   return (
-    <div>
-      <PageHeader
-        title="Live Inference Playground"
-        subtitle="Submit real prompts for wall-clock scheduled prefill/decode execution and token streaming."
-        badge={<StatusPill tone="sky">{status?.backend ?? 'loading'}</StatusPill>}
-      />
-
-      {err && <div className="mb-4"><ErrorBanner message={err} /></div>}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <SectionCard
-          title="Prompt & Scheduling Configuration"
-          description="Requests enter the live queue, get length-predicted, and join actual scheduled batches."
-          className="lg:col-span-5"
-        >
-          <form onSubmit={handleStreamSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-xs font-medium uppercase text-slate-500">Inference Model</label>
-              <select
-                value={status?.model_id ?? 'tiny-random'}
-                onChange={(e) => switchModelMut.mutate(e.target.value)}
-                disabled={switchModelMut.isPending}
-                className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-              >
-                {(supported?.models ?? []).map((m) => (
-                  <option key={m.model_id} value={m.model_id}>
-                    {m.model_id} ({m.approx_params})
-                  </option>
-                ))}
-              </select>
-              {switchModelMut.isPending && (
-                <p className="mt-1 text-xs text-amber-500">Loading model weights & tokenizer...</p>
-              )}
+    <div className="atlas-stack pg-page">
+      <RuntimeStrip status={runtime} modelStatus={switching ? 'Loading…' : unconfirmed ? 'Load failed' : undefined} />
+      <section className="atlas-card pg-section" aria-labelledby="pg-config">
+        <h2 className="atlas-section-title" id="pg-config">
+          <SlidersHorizontal /> Prompt &amp; Scheduling Configuration
+        </h2>
+        <form className="pg-form" onSubmit={e => {
+          e.preventDefault();
+          if (!disabled && !submit.isPending) submit.mutate(new FormData(e.currentTarget));
+        }}>
+          <div className="pg-wide">
+            <div className="pg-label-row">
+              <label htmlFor="pg-model">Inference Model</label>
+              {model?.max_context && <small>Context limit · {model.max_context.toLocaleString()} tokens</small>}
             </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium uppercase text-slate-500">Prompt</label>
-              <textarea
-                rows={4}
-                value={promptText}
-                onChange={(e) => setPromptText(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white/80 p-3 text-sm dark:border-slate-700 dark:bg-slate-900"
-                placeholder="Enter a prompt..."
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium uppercase text-slate-500">Task Type</label>
-                <select
-                  value={task}
-                  onChange={(e) => setTask(e.target.value as typeof task)}
-                  className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                >
-                  <option value="chat">chat</option>
-                  <option value="summarize">summarize</option>
-                  <option value="code">code</option>
-                  <option value="reasoning">reasoning</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium uppercase text-slate-500">Max Output Tokens</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={512}
-                  value={maxTokens}
-                  onChange={(e) => setMaxTokens(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium uppercase text-slate-500">Temperature (0=greedy)</label>
-                <input
-                  type="number"
-                  step={0.1}
-                  min={0}
-                  max={2}
-                  value={temperature}
-                  onChange={(e) => setTemperature(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium uppercase text-slate-500">Priority (-10..10)</label>
-                <input
-                  type="number"
-                  min={-10}
-                  max={10}
-                  value={priority}
-                  onChange={(e) => setPriority(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium uppercase text-slate-500">TTFT SLO (s)</label>
-                <input
-                  type="number"
-                  step={0.1}
-                  min={0.1}
-                  value={ttftSlo}
-                  onChange={(e) => setTtftSlo(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium uppercase text-slate-500">TPOT SLO (s)</label>
-                <input
-                  type="number"
-                  step="any"
-                  min={0.005}
-                  value={tpotSlo}
-                  onChange={(e) => setTpotSlo(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 pt-2">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500"
-              >
-                <Send className="h-4 w-4" />
-                Stream Prompt
-              </button>
-              <button
-                type="button"
-                onClick={() => batchMut.mutate()}
-                disabled={batchMut.isPending}
-                className="inline-flex items-center gap-2 rounded-lg border border-sky-500/40 bg-sky-500/15 px-4 py-2 text-sm font-medium text-sky-700 hover:bg-sky-500/25 dark:text-sky-300"
-              >
-                <Zap className="h-4 w-4" />
-                Send 4 Concurrent Requests
-              </button>
-            </div>
-          </form>
-
-          {streamingText && (
-            <div className="mt-4 rounded-lg border border-teal-500/30 bg-teal-500/5 p-3">
-              <div className="mb-1 flex items-center justify-between text-xs text-teal-600 dark:text-teal-400">
-                <span className="flex items-center gap-1 font-medium">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Live Stream {streamingReqId ? `(req #${streamingReqId})` : ''}
-                </span>
-              </div>
-              <pre className="whitespace-pre-wrap font-mono text-xs text-slate-800 dark:text-slate-200">{streamingText}</pre>
-            </div>
-          )}
-        </SectionCard>
-
-        <SectionCard
-          title="Request Lifecycle & Responses"
-          description="Live state transitions (waiting -> running -> finished), predictions, and generated text."
-          className="lg:col-span-7"
-        >
-          <div className="space-y-3">
-            {(reqList?.requests ?? []).length === 0 ? (
-              <div className="py-12 text-center text-sm text-slate-500">
-                No requests submitted in this session yet.
-              </div>
-            ) : (
-              (reqList?.requests ?? []).map((r) => (
-                <div key={r.req_id} className="glass-subtle p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold">req #{r.req_id}</span>
-                      <StatusPill tone={r.state === 'finished' ? 'emerald' : r.state === 'running' ? 'sky' : 'amber'}>
-                        {r.state}
-                      </StatusPill>
-                      <StatusPill tone="slate">{r.task}</StatusPill>
-                      <span className="text-xs text-slate-500">
-                        prompt {r.prompt_len} tok · pred {r.predicted_output_len?.toFixed(0) ?? '—'} [{r.predicted_q10?.toFixed(0) ?? '—'}–{r.predicted_q90?.toFixed(0) ?? '—'}]
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-slate-500">
-                        {r.num_generated}/{r.max_output_tokens} tok
-                        {r.ttft_s != null ? ` · TTFT ${(r.ttft_s * 1000).toFixed(1)}ms` : ''}
-                        {r.tpot_s != null ? ` · TPOT ${(r.tpot_s * 1000).toFixed(1)}ms` : ''}
-                      </span>
-                      {r.state !== 'finished' && (
-                        <button
-                          onClick={() => cancelMut.mutate(r.req_id)}
-                          className="inline-flex items-center gap-1 rounded border border-rose-500/40 px-2 py-0.5 text-xs text-rose-500 hover:bg-rose-500/10"
-                        >
-                          <Square className="h-3 w-3" /> Cancel
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
-                    <span className="font-semibold">Prompt:</span> {r.prompt_text}
-                  </p>
-                  {r.generated_text && (
-                    <div className="mt-2 rounded border border-slate-200/70 bg-white/60 p-2 font-mono text-xs text-slate-800 dark:border-slate-700/70 dark:bg-slate-950/60 dark:text-slate-200">
-                      {r.generated_text}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
+            <select id="pg-model" value={modelId ?? ''} aria-describedby="pg-model-note"
+              disabled={!runtime || !models.length || busy || switching}
+              onChange={e => switchModel.mutate(e.target.value)}>
+              {!model && <option value={modelId ?? ''}>{modelId ?? (supported.isPending ? 'Loading models…' : 'Model unavailable')}</option>}
+              {models.map(m => (
+                <option key={m.model_id} value={m.model_id} title={m.notes}>
+                  {m.model_id} ({m.approx_params}){m.smoke_only ? ' · Test only' : ''}
+                </option>
+              ))}
+            </select>
+            <p className="pg-note" id="pg-model-note" role="status">
+              {switching ? 'Loading model weights and tokenizer…'
+                : busy ? 'Model switching is paused while requests are in progress.'
+                : unconfirmed ? 'Model loading failed. Select another model before submitting.'
+                : model?.smoke_only ? 'This model uses random weights. Its output may be incoherent.' : model?.notes}
+            </p>
+            {supported.error && <p className="pg-error" role="alert">{supported.error.message}</p>}
+            {switchModel.error && <p className="pg-error" role="alert">{switchModel.error.message}</p>}
           </div>
-        </SectionCard>
-      </div>
+          <div className="pg-wide">
+            <label htmlFor="pg-prompt">Prompt</label>
+            <textarea id="pg-prompt" name="prompt_text" required rows={3} placeholder="Enter a prompt…"
+              defaultValue="Adaptive token budgeting balances time-to-first-token and time-per-output-token by" />
+          </div>
+          <div>
+            <label htmlFor="pg-task">Task Type</label>
+            <select id="pg-task" name="task" defaultValue="chat">
+              <option value="chat">chat</option>
+              <option value="summarize">summarize</option>
+              <option value="code">code</option>
+              <option value="reasoning">reasoning</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="pg-max">Maximum Output Tokens</label>
+            <input id="pg-max" name="max_output_tokens" type="number" required min={1} max={512} defaultValue={32} />
+          </div>
+          <div>
+            <div className="pg-label-row">
+              <label htmlFor="pg-temp">Temperature</label>
+              <small id="pg-greedy">0 = Greedy Decoding</small>
+            </div>
+            <input id="pg-temp" name="temperature" aria-describedby="pg-greedy" type="number" required
+              min={0} max={2} step={0.1} defaultValue={0.7} />
+          </div>
+          <div>
+            <div className="pg-label-row">
+              <label htmlFor="pg-priority">Priority</label>
+              <small>−10 to 10</small>
+            </div>
+            <input id="pg-priority" name="priority" type="number" required min={-10} max={10} defaultValue={0} />
+          </div>
+          <div>
+            <label htmlFor="pg-ttft" title="Time to first token">TTFT SLO (s)</label>
+            <input id="pg-ttft" name="ttft_slo" type="number" required min={0.1} max={60} step={0.1} defaultValue={2} />
+          </div>
+          <div>
+            <label htmlFor="pg-tpot" title="Time per output token">TPOT SLO (s)</label>
+            <input id="pg-tpot" name="tpot_slo" type="number" required min={0.005} max={5} step="any" defaultValue={0.1} />
+          </div>
+          <div className="pg-wide pg-actions">
+            <button type="submit" className="pg-primary" disabled={disabled || submit.isPending}>
+              <Send stroke="url(#pg-metal)"><defs><Gold id="pg-metal" /></defs></Send>
+              {submit.isPending ? (stream ? 'Streaming…' : 'Submitting…') : 'Stream Prompt'}
+            </button>
+            <button type="button" disabled={disabled || batch.isPending} onClick={e => sendBatch(e.currentTarget.form!)}
+              title="Run four preset prompts using the current temperature and latency targets">
+              <Zap fill="url(#pg-metal)" />
+              {batch.isPending ? 'Submitting…' : 'Send 4 Concurrent Requests'}
+            </button>
+            {requests.length > 0 && <a href="#pg-responses">View responses <ArrowDown size={14} /></a>}
+          </div>
+        </form>
+        {submit.error && <p className="pg-error" role="alert">{submit.error.message}</p>}
+        {batch.error && <p className="pg-error" role="alert">{batch.error.message}</p>}
+        {batch.data?.requests.map(r => r.error && (
+          <p key={r.correlation_id} className="pg-error" role="alert">{r.correlation_id} · {r.error}</p>
+        ))}
+      </section>
+
+      <LiveExecution requests={history.error || error ? [] : requests} />
+
+      <section className="atlas-card pg-section" aria-labelledby="pg-responses">
+        <h2 className="atlas-section-title" id="pg-responses"><Terminal /> Request Lifecycle &amp; Responses</h2>
+        <dl className="pg-counts">
+          <div><dt><Clock3 /> Waiting</dt><dd>{runtime?.waiting_requests ?? '—'}</dd></div>
+          <div><dt><LoaderCircle /> Running</dt><dd>{runtime?.active_requests ?? '—'}</dd></div>
+          <div><dt><CircleCheck /> Finished</dt><dd>{runtime?.completed_requests ?? '—'}</dd></div>
+        </dl>
+        {runtime && (runtime.cancelled_requests > 0 || runtime.failed_requests > 0) && (
+          <p className="pg-note">Failed {runtime.failed_requests} · Cancelled {runtime.cancelled_requests}</p>
+        )}
+        {cancel.error && <p className="pg-error" role="alert">{cancel.error.message}</p>}
+        {history.error && <p className="pg-error" role="alert">{history.error.message}</p>}
+        {history.isPending && <p className="pg-note" role="status">Loading requests…</p>}
+        {(history.error || error) && requests.length > 0 && <p className="pg-note">Last available responses</p>}
+        {history.isSuccess && !error && requests.length === 0 && (
+          <div className="pg-empty">
+            <Terminal />
+            <h3>Awaiting inference requests</h3>
+            <p className="atlas-subtitle">Submit a prompt to begin inference execution.</p>
+          </div>
+        )}
+        {requests.map(r => (
+          <RequestCard key={r.correlation_id} request={r} prompt={prompts.current.get(r.correlation_id)}
+            streaming={stream?.correlation_id === r.correlation_id && r.state === 'running' && r.num_generated > 0}
+            disabled={!runtime || !!history.error || (cancel.isPending && cancel.variables === r.req_id)}
+            cancel={() => cancel.mutate(r.req_id)} />
+        ))}
+      </section>
     </div>
   );
 }

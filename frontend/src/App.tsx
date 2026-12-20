@@ -1,17 +1,13 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from './components/Layout';
 import { OverviewPage } from './pages/OverviewPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { LiveSchedulerPage } from './pages/LiveSchedulerPage';
-import { AdaptiveBatchingPage } from './pages/AdaptiveBatchingPage';
 import { KVCachePage } from './pages/KVCachePage';
-import { ModelLaboratoryPage } from './pages/ModelLaboratoryPage';
-import { TrainingPage } from './pages/TrainingPage';
-import { DatasetsPage } from './pages/DatasetsPage';
-import { BenchmarkingPage } from './pages/BenchmarkingPage';
-import { ComparisonPage } from './pages/ComparisonPage';
+import { ModelManagementPage } from './pages/ModelManagementPage';
+import { BenchmarkWorkspace } from './pages/BenchmarkWorkspace';
 import { HardwareProfilerPage } from './pages/HardwareProfilerPage';
 import { AgentPage } from './pages/AgentPage';
 import { ResearchPage } from './pages/ResearchPage';
@@ -32,16 +28,16 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<OverviewPage />} />
-        <Route path="/gpu-results" element={<iframe title="RTX 4500 Ada experiments" src="/atlas-v3.html" className="w-full rounded-xl border-0" style={{height:'82vh'}} />} />
         <Route path="/playground" element={<PlaygroundPage />} />
         <Route path="/scheduler" element={<LiveSchedulerPage />} />
-        <Route path="/adaptive-batching" element={<AdaptiveBatchingPage />} />
+        <Route path="/adaptive-batching" element={<LiveSchedulerPage />} />
         <Route path="/kv-cache" element={<KVCachePage />} />
-        <Route path="/models" element={<ModelLaboratoryPage />} />
-        <Route path="/training" element={<TrainingPage />} />
-        <Route path="/datasets" element={<DatasetsPage />} />
-        <Route path="/benchmarking" element={<BenchmarkingPage />} />
-        <Route path="/comparison" element={<ComparisonPage />} />
+        <Route path="/models" element={<ModelManagementPage />} />
+        <Route path="/training" element={<ModelManagementPage />} />
+        <Route path="/datasets" element={<BenchmarkWorkspace />} />
+        <Route path="/benchmarking" element={<BenchmarkWorkspace />} />
+        <Route path="/gpu-results" element={<Navigate to="/comparison" replace />} />
+        <Route path="/comparison" element={<BenchmarkWorkspace />} />
         <Route path="/profiler" element={<HardwareProfilerPage />} />
         <Route path="/agent" element={<AgentPage />} />
         <Route path="/research" element={<ResearchPage />} />
