@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-v2.txt
-      - run: pytest -q
+      - run: python -m pytest -q
 
   frontend-build:
     runs-on: ubuntu-latest
