@@ -1,0 +1,44 @@
+{
+  "base": "distilbert-base-uncased",
+  "sha256": "1078a2a914d3f8174dec9f7453e199a8cee320850a72ba43ee6c11a30d9ec9e3",
+  "counts": {
+    "train": 27967,
+    "val": 3995,
+    "calibration": 3995,
+    "test": 3995
+  },
+  "sources": {
+    "tatsu-lab/alpaca": 11942,
+    "databricks/databricks-dolly-15k": 11820,
+    "iamtarun/python_code_instructions_18k_alpaca": 11768,
+    "OpenAssistant/oasst1": 4422
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "val_mae": 52.87166890200736
+    },
+    {
+      "epoch": 2,
+      "val_mae": 54.15286553026055
+    },
+    {
+      "epoch": 3,
+      "val_mae": 50.867557514868714
+    }
+  ],
+  "seed": 42,
+  "max_len": 192,
+  "target": "log1p(response_tokens)",
+  "learning_rate": 2e-05,
+  "best_epoch": 3,
+  "log_residual_offsets": [
+    -0.6935512073112701,
+    0.1737214460326797,
+    1.0272235476757563
+  ],
+  "test_mae": 51.79875224604104,
+  "test_rmse": 96.06536919689461,
+  "test_spearman": 0.7617095241371173,
+  "coverage_80": 0.8010012515644556
+}

@@ -1,0 +1,836 @@
+{
+  "default": "RTX 30 req/s · CV 1 · 2048 blocks",
+  "harp": {
+    "scheduler": "harp",
+    "rate": "30",
+    "throughput_tok_s": "2365.21266329",
+    "goodput_req_s": "16.37732806",
+    "slo_attainment": "1.0",
+    "ttft_p99": "0.01450213",
+    "tpot_p99": "0.00518675",
+    "itl_p99": "0.00854727",
+    "preemptions": "0.0",
+    "mean_kv_util": "0.10875441"
+  },
+  "groups": {
+    "RTX 15 req/s · CV 1 · 2048 blocks": {
+      "archived_historical": true,
+      "execution_mode": "measured_trace_replay",
+      "source_file": "V3 · RTX 4500 Ada · 3 seeds",
+      "rows": [
+        {
+          "scheduler": "adaptive",
+          "rate": "15",
+          "throughput_tok_s": "1620.61341135",
+          "goodput_req_s": "11.25023688",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.00982347",
+          "tpot_p99": "0.00436863",
+          "itl_p99": "0.00639829",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.0723114"
+        },
+        {
+          "scheduler": "chunked",
+          "rate": "15",
+          "throughput_tok_s": "1618.46599337",
+          "goodput_req_s": "11.24086305",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01524821",
+          "tpot_p99": "0.00469649",
+          "itl_p99": "0.00657117",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.07393142"
+        },
+        {
+          "scheduler": "continuous",
+          "rate": "15",
+          "throughput_tok_s": "1620.57179671",
+          "goodput_req_s": "11.25203555",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.00835565",
+          "tpot_p99": "0.00473921",
+          "itl_p99": "0.00852991",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.07541063"
+        },
+        {
+          "scheduler": "dynamic",
+          "rate": "15",
+          "throughput_tok_s": "1046.83608034",
+          "goodput_req_s": "2.61180549",
+          "slo_attainment": "0.36111111",
+          "ttft_p99": "3.50671684",
+          "tpot_p99": "0.00561686",
+          "itl_p99": "0.00654368",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.30901754"
+        },
+        {
+          "scheduler": "harp",
+          "rate": "15",
+          "throughput_tok_s": "1616.41640329",
+          "goodput_req_s": "11.22500918",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.00974969",
+          "tpot_p99": "0.00446898",
+          "itl_p99": "0.0060682",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.07378549"
+        },
+        {
+          "scheduler": "harp_ridge",
+          "rate": "15",
+          "throughput_tok_s": "1610.18518799",
+          "goodput_req_s": "11.18094604",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01187882",
+          "tpot_p99": "0.00504064",
+          "itl_p99": "0.00768957",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.07386605"
+        },
+        {
+          "scheduler": "static",
+          "rate": "15",
+          "throughput_tok_s": "1061.30040956",
+          "goodput_req_s": "1.87022321",
+          "slo_attainment": "0.25",
+          "ttft_p99": "3.1621854",
+          "tpot_p99": "0.00572033",
+          "itl_p99": "0.0071951",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.35165416"
+        }
+      ]
+    },
+    "RTX 30 req/s · CV 1 · 2048 blocks": {
+      "archived_historical": true,
+      "execution_mode": "measured_trace_replay",
+      "source_file": "V3 · RTX 4500 Ada · 3 seeds",
+      "rows": [
+        {
+          "scheduler": "adaptive",
+          "rate": "30",
+          "throughput_tok_s": "2348.11135973",
+          "goodput_req_s": "16.25896854",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01423205",
+          "tpot_p99": "0.00531634",
+          "itl_p99": "0.0085845",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.10947836"
+        },
+        {
+          "scheduler": "chunked",
+          "rate": "30",
+          "throughput_tok_s": "2361.97640976",
+          "goodput_req_s": "16.34742367",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01992286",
+          "tpot_p99": "0.0053289",
+          "itl_p99": "0.00844407",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.10972223"
+        },
+        {
+          "scheduler": "continuous",
+          "rate": "30",
+          "throughput_tok_s": "2291.4910211",
+          "goodput_req_s": "15.86256981",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.0094307",
+          "tpot_p99": "0.00582082",
+          "itl_p99": "0.01088027",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.11430939"
+        },
+        {
+          "scheduler": "dynamic",
+          "rate": "30",
+          "throughput_tok_s": "936.65074351",
+          "goodput_req_s": "1.62017383",
+          "slo_attainment": "0.23333333",
+          "ttft_p99": "7.96412681",
+          "tpot_p99": "0.00706438",
+          "itl_p99": "0.00847011",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.34490773"
+        },
+        {
+          "scheduler": "harp",
+          "rate": "30",
+          "throughput_tok_s": "2365.21266329",
+          "goodput_req_s": "16.37732806",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01450213",
+          "tpot_p99": "0.00518675",
+          "itl_p99": "0.00854727",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.10875441"
+        },
+        {
+          "scheduler": "harp_ridge",
+          "rate": "30",
+          "throughput_tok_s": "2333.40102194",
+          "goodput_req_s": "16.15039154",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01444692",
+          "tpot_p99": "0.00554094",
+          "itl_p99": "0.00876913",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.10920627"
+        },
+        {
+          "scheduler": "static",
+          "rate": "30",
+          "throughput_tok_s": "1139.15860611",
+          "goodput_req_s": "2.1052225",
+          "slo_attainment": "0.26666667",
+          "ttft_p99": "4.37362771",
+          "tpot_p99": "0.00569752",
+          "itl_p99": "0.00679047",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.35165416"
+        }
+      ]
+    },
+    "RTX 30 req/s · CV 1 · 512 blocks": {
+      "archived_historical": true,
+      "execution_mode": "measured_trace_replay",
+      "source_file": "V3 · RTX 4500 Ada · 3 seeds",
+      "rows": [
+        {
+          "scheduler": "adaptive",
+          "rate": "30",
+          "throughput_tok_s": "2371.12568048",
+          "goodput_req_s": "16.41627128",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.02661254",
+          "tpot_p99": "0.00507176",
+          "itl_p99": "0.00829436",
+          "preemptions": "0.33333333",
+          "mean_kv_util": "0.4266735"
+        },
+        {
+          "scheduler": "chunked",
+          "rate": "30",
+          "throughput_tok_s": "2345.94162222",
+          "goodput_req_s": "16.25918436",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.03089089",
+          "tpot_p99": "0.00634633",
+          "itl_p99": "0.00858443",
+          "preemptions": "1.0",
+          "mean_kv_util": "0.43518473"
+        },
+        {
+          "scheduler": "continuous",
+          "rate": "30",
+          "throughput_tok_s": "2352.5294679",
+          "goodput_req_s": "16.29313777",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.05193526",
+          "tpot_p99": "0.00651728",
+          "itl_p99": "0.01005467",
+          "preemptions": "1.0",
+          "mean_kv_util": "0.44982485"
+        },
+        {
+          "scheduler": "dynamic",
+          "rate": "30",
+          "throughput_tok_s": "846.92881047",
+          "goodput_req_s": "0.9786146",
+          "slo_attainment": "0.16666667",
+          "ttft_p99": "7.01112627",
+          "tpot_p99": "0.00460988",
+          "itl_p99": "0.00685058",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.89193294"
+        },
+        {
+          "scheduler": "harp",
+          "rate": "30",
+          "throughput_tok_s": "2359.59781798",
+          "goodput_req_s": "16.34575317",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.03192234",
+          "tpot_p99": "0.00543744",
+          "itl_p99": "0.00863477",
+          "preemptions": "0.33333333",
+          "mean_kv_util": "0.43734525"
+        },
+        {
+          "scheduler": "harp_ridge",
+          "rate": "30",
+          "throughput_tok_s": "2331.82278189",
+          "goodput_req_s": "16.16542297",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.03014341",
+          "tpot_p99": "0.00524207",
+          "itl_p99": "0.00848153",
+          "preemptions": "0.33333333",
+          "mean_kv_util": "0.43529636"
+        },
+        {
+          "scheduler": "static",
+          "rate": "30",
+          "throughput_tok_s": "883.56546815",
+          "goodput_req_s": "1.05315035",
+          "slo_attainment": "0.17222222",
+          "ttft_p99": "6.86128425",
+          "tpot_p99": "0.00441732",
+          "itl_p99": "0.00635731",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.8951086"
+        }
+      ]
+    },
+    "RTX 30 req/s · CV 2 · 2048 blocks": {
+      "archived_historical": true,
+      "execution_mode": "measured_trace_replay",
+      "source_file": "V3 · RTX 4500 Ada · 3 seeds",
+      "rows": [
+        {
+          "scheduler": "adaptive",
+          "rate": "30",
+          "throughput_tok_s": "1957.83438427",
+          "goodput_req_s": "14.58663876",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01891912",
+          "tpot_p99": "0.00560164",
+          "itl_p99": "0.00952988",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.08796291"
+        },
+        {
+          "scheduler": "chunked",
+          "rate": "30",
+          "throughput_tok_s": "1922.34303359",
+          "goodput_req_s": "14.31103688",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.026596",
+          "tpot_p99": "0.00575906",
+          "itl_p99": "0.00921777",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.08985562"
+        },
+        {
+          "scheduler": "continuous",
+          "rate": "30",
+          "throughput_tok_s": "1939.30747359",
+          "goodput_req_s": "14.4410337",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01033184",
+          "tpot_p99": "0.00571553",
+          "itl_p99": "0.01113677",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.09207338"
+        },
+        {
+          "scheduler": "dynamic",
+          "rate": "30",
+          "throughput_tok_s": "1133.27372521",
+          "goodput_req_s": "2.85988534",
+          "slo_attainment": "0.34444444",
+          "ttft_p99": "3.89122379",
+          "tpot_p99": "0.00572508",
+          "itl_p99": "0.00659947",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.33681208"
+        },
+        {
+          "scheduler": "harp",
+          "rate": "30",
+          "throughput_tok_s": "1917.7961033",
+          "goodput_req_s": "14.27251595",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01817165",
+          "tpot_p99": "0.00560156",
+          "itl_p99": "0.00956553",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.08882735"
+        },
+        {
+          "scheduler": "harp_ridge",
+          "rate": "30",
+          "throughput_tok_s": "1936.81101093",
+          "goodput_req_s": "14.42469778",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01841877",
+          "tpot_p99": "0.00547884",
+          "itl_p99": "0.00959487",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.08840922"
+        },
+        {
+          "scheduler": "static",
+          "rate": "30",
+          "throughput_tok_s": "1124.08094956",
+          "goodput_req_s": "2.7986913",
+          "slo_attainment": "0.33888889",
+          "ttft_p99": "3.58340934",
+          "tpot_p99": "0.00572689",
+          "itl_p99": "0.00677459",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.34108905"
+        }
+      ]
+    },
+    "RTX 5 req/s · CV 1 · 2048 blocks": {
+      "archived_historical": true,
+      "execution_mode": "measured_trace_replay",
+      "source_file": "V3 · RTX 4500 Ada · 3 seeds",
+      "rows": [
+        {
+          "scheduler": "adaptive",
+          "rate": "5",
+          "throughput_tok_s": "661.66873946",
+          "goodput_req_s": "4.59811",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01235928",
+          "tpot_p99": "0.00527673",
+          "itl_p99": "0.00696636",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.03165758"
+        },
+        {
+          "scheduler": "chunked",
+          "rate": "5",
+          "throughput_tok_s": "660.01344448",
+          "goodput_req_s": "4.58679841",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01218384",
+          "tpot_p99": "0.00438488",
+          "itl_p99": "0.00483394",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.03153578"
+        },
+        {
+          "scheduler": "continuous",
+          "rate": "5",
+          "throughput_tok_s": "660.86508733",
+          "goodput_req_s": "4.59258478",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.00838627",
+          "tpot_p99": "0.00447234",
+          "itl_p99": "0.00841868",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.03191637"
+        },
+        {
+          "scheduler": "dynamic",
+          "rate": "5",
+          "throughput_tok_s": "605.86995961",
+          "goodput_req_s": "2.86426348",
+          "slo_attainment": "0.68333333",
+          "ttft_p99": "1.97164458",
+          "tpot_p99": "0.00492113",
+          "itl_p99": "0.00680979",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.14928873"
+        },
+        {
+          "scheduler": "harp",
+          "rate": "5",
+          "throughput_tok_s": "658.97445755",
+          "goodput_req_s": "4.57905027",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01072786",
+          "tpot_p99": "0.00483955",
+          "itl_p99": "0.00705509",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.03199658"
+        },
+        {
+          "scheduler": "harp_ridge",
+          "rate": "5",
+          "throughput_tok_s": "660.39569094",
+          "goodput_req_s": "4.58932247",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.00859725",
+          "tpot_p99": "0.0043606",
+          "itl_p99": "0.00469688",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.0314332"
+        },
+        {
+          "scheduler": "static",
+          "rate": "5",
+          "throughput_tok_s": "629.68323966",
+          "goodput_req_s": "1.85202663",
+          "slo_attainment": "0.42222222",
+          "ttft_p99": "4.14071924",
+          "tpot_p99": "0.00563568",
+          "itl_p99": "0.0061813",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.35165416"
+        }
+      ]
+    },
+    "RTX 60 req/s · CV 1 · 2048 blocks": {
+      "archived_historical": true,
+      "execution_mode": "measured_trace_replay",
+      "source_file": "V3 · RTX 4500 Ada · 3 seeds",
+      "rows": [
+        {
+          "scheduler": "adaptive",
+          "rate": "60",
+          "throughput_tok_s": "2898.46877081",
+          "goodput_req_s": "20.04730823",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01971204",
+          "tpot_p99": "0.00764554",
+          "itl_p99": "0.01249533",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.14223529"
+        },
+        {
+          "scheduler": "chunked",
+          "rate": "60",
+          "throughput_tok_s": "2875.39582862",
+          "goodput_req_s": "19.87464511",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.02696566",
+          "tpot_p99": "0.00766733",
+          "itl_p99": "0.01230543",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.14285499"
+        },
+        {
+          "scheduler": "continuous",
+          "rate": "60",
+          "throughput_tok_s": "2867.44708259",
+          "goodput_req_s": "19.8229186",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01107682",
+          "tpot_p99": "0.00823776",
+          "itl_p99": "0.01522367",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.1528291"
+        },
+        {
+          "scheduler": "dynamic",
+          "rate": "60",
+          "throughput_tok_s": "1191.91539285",
+          "goodput_req_s": "2.20365358",
+          "slo_attainment": "0.26666667",
+          "ttft_p99": "4.93374041",
+          "tpot_p99": "0.00570019",
+          "itl_p99": "0.0062864",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.35165416"
+        },
+        {
+          "scheduler": "harp",
+          "rate": "60",
+          "throughput_tok_s": "2885.47446689",
+          "goodput_req_s": "19.94727529",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.02049728",
+          "tpot_p99": "0.00764391",
+          "itl_p99": "0.01241527",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.14226334"
+        },
+        {
+          "scheduler": "harp_ridge",
+          "rate": "60",
+          "throughput_tok_s": "2866.23894942",
+          "goodput_req_s": "19.81972484",
+          "slo_attainment": "1.0",
+          "ttft_p99": "0.01952459",
+          "tpot_p99": "0.00765999",
+          "itl_p99": "0.012642",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.14237498"
+        },
+        {
+          "scheduler": "static",
+          "rate": "60",
+          "throughput_tok_s": "1175.12209332",
+          "goodput_req_s": "2.17246065",
+          "slo_attainment": "0.26666667",
+          "ttft_p99": "5.01336487",
+          "tpot_p99": "0.00595487",
+          "itl_p99": "0.00695333",
+          "preemptions": "0.0",
+          "mean_kv_util": "0.35165416"
+        }
+      ]
+    }
+  },
+  "semantic": [
+    {
+      "scheduler": "harp_distilbert",
+      "num_requests": "60",
+      "completed": "60",
+      "timed_out": "0",
+      "throughput_tok_s": "1330.666144969396",
+      "throughput_req_s": "13.51387418723151",
+      "ttft_mean": "0.009524792793319989",
+      "ttft_p50": "0.008392425784574442",
+      "ttft_p90": "0.014685537008326489",
+      "ttft_p99": "0.015729298910790484",
+      "tpot_mean": "0.0059239591635750575",
+      "tpot_p50": "0.0057761244918326056",
+      "tpot_p90": "0.007567923037075788",
+      "tpot_p99": "0.008200449190005128",
+      "itl_p99": "0.008422900005825795",
+      "itl_max": "0.012111200005165301",
+      "e2e_mean": "0.5897700611403819",
+      "e2e_p99": "2.2774958476912994",
+      "slo_attainment": "1.0",
+      "goodput_req_s": "13.51387418723151",
+      "preemptions": "0",
+      "mean_batch_tokens": "10.797979797979798",
+      "mean_running": "7.383838383838384",
+      "mean_kv_util": "0.035674740569760104",
+      "hardware": "NVIDIA RTX 4500 Ada Generation",
+      "model": "gpt2",
+      "rate": "30",
+      "burstiness": "1",
+      "blocks": "2048",
+      "seed": "0",
+      "execution_mode": "measured_trace_replay",
+      "wall_s": "5.259124800009886",
+      "peak_allocated_MiB": "1724.32177734375",
+      "valid": "1",
+      "workload": "held_out_text",
+      "predictor_ms": "3.0641550011447785"
+    },
+    {
+      "scheduler": "adaptive",
+      "num_requests": "60",
+      "completed": "60",
+      "timed_out": "0",
+      "throughput_tok_s": "1603.83530560892",
+      "throughput_req_s": "16.288103983841435",
+      "ttft_mean": "0.00662331262029727",
+      "ttft_p50": "0.006507107565453474",
+      "ttft_p90": "0.00833921801252633",
+      "ttft_p99": "0.01038037775088821",
+      "tpot_mean": "0.004291354885578121",
+      "tpot_p50": "0.004288699383059419",
+      "tpot_p90": "0.004349091943530166",
+      "tpot_p99": "0.004386254271324035",
+      "itl_p99": "0.005417199994553812",
+      "itl_max": "0.006564399998751469",
+      "e2e_mean": "0.42481553593668564",
+      "e2e_p99": "1.6323585733736237",
+      "slo_attainment": "1.0",
+      "goodput_req_s": "16.288103983841435",
+      "preemptions": "0",
+      "mean_batch_tokens": "9.841196777905639",
+      "mean_running": "6.729574223245109",
+      "mean_kv_util": "0.032513687607882626",
+      "hardware": "NVIDIA RTX 4500 Ada Generation",
+      "model": "gpt2",
+      "rate": "30",
+      "burstiness": "1",
+      "blocks": "2048",
+      "seed": "0",
+      "execution_mode": "measured_trace_replay",
+      "wall_s": "3.9468784000055166",
+      "peak_allocated_MiB": "1447.83203125",
+      "valid": "1",
+      "workload": "held_out_text",
+      "predictor_ms": ""
+    },
+    {
+      "scheduler": "harp",
+      "num_requests": "60",
+      "completed": "60",
+      "timed_out": "0",
+      "throughput_tok_s": "1594.212393758896",
+      "throughput_req_s": "16.19037637534424",
+      "ttft_mean": "0.006807187804599722",
+      "ttft_p50": "0.006766947181021887",
+      "ttft_p90": "0.008302009813786482",
+      "ttft_p99": "0.008672406493684977",
+      "tpot_mean": "0.004384450648475876",
+      "tpot_p50": "0.004393874543943452",
+      "tpot_p90": "0.004443983825302075",
+      "tpot_p99": "0.0044688550490973285",
+      "itl_p99": "0.0052940000023227185",
+      "itl_max": "0.005894100002478808",
+      "e2e_mean": "0.4328587344725253",
+      "e2e_p99": "1.660146145592282",
+      "slo_attainment": "1.0",
+      "goodput_req_s": "16.19037637534424",
+      "preemptions": "0",
+      "mean_batch_tokens": "9.978996499416569",
+      "mean_running": "6.823803967327888",
+      "mean_kv_util": "0.032968955112310384",
+      "hardware": "NVIDIA RTX 4500 Ada Generation",
+      "model": "gpt2",
+      "rate": "30",
+      "burstiness": "1",
+      "blocks": "2048",
+      "seed": "0",
+      "execution_mode": "measured_trace_replay",
+      "wall_s": "4.378874700007145",
+      "peak_allocated_MiB": "1451.41455078125",
+      "valid": "1",
+      "workload": "held_out_text",
+      "predictor_ms": "0.023344998771790415"
+    }
+  ],
+  "qwen": {
+    "Qwen2.5-0.5B": [
+      {
+        "batch": 1,
+        "speed": 63.67,
+        "peak": 963.86
+      },
+      {
+        "batch": 2,
+        "speed": 124.02,
+        "peak": 967.87
+      },
+      {
+        "batch": 4,
+        "speed": 249.38,
+        "peak": 975.91
+      },
+      {
+        "batch": 8,
+        "speed": 486.93,
+        "peak": 992.29
+      }
+    ],
+    "Qwen2.5-1.5B": [
+      {
+        "batch": 1,
+        "speed": 56.14,
+        "peak": 2960.47
+      },
+      {
+        "batch": 2,
+        "speed": 108.22,
+        "peak": 2968.55
+      },
+      {
+        "batch": 4,
+        "speed": 224.51,
+        "peak": 2977.01
+      },
+      {
+        "batch": 8,
+        "speed": 423.96,
+        "peak": 2996.72
+      }
+    ],
+    "Qwen2.5-3B": [
+      {
+        "batch": 1,
+        "speed": 46.33,
+        "peak": 6009.62
+      },
+      {
+        "batch": 2,
+        "speed": 89.63,
+        "peak": 6016.22
+      },
+      {
+        "batch": 4,
+        "speed": 177.14,
+        "peak": 6027.59
+      },
+      {
+        "batch": 8,
+        "speed": 349.07,
+        "peak": 6049.71
+      }
+    ]
+  },
+  "training": {
+    "base": "distilbert-base-uncased",
+    "sha256": "1078a2a914d3f8174dec9f7453e199a8cee320850a72ba43ee6c11a30d9ec9e3",
+    "counts": {
+      "train": 27967,
+      "val": 3995,
+      "calibration": 3995,
+      "test": 3995
+    },
+    "sources": {
+      "tatsu-lab/alpaca": 11942,
+      "databricks/databricks-dolly-15k": 11820,
+      "iamtarun/python_code_instructions_18k_alpaca": 11768,
+      "OpenAssistant/oasst1": 4422
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "val_mae": 52.87166890200736
+      },
+      {
+        "epoch": 2,
+        "val_mae": 54.15286553026055
+      },
+      {
+        "epoch": 3,
+        "val_mae": 50.867557514868714
+      }
+    ],
+    "seed": 42,
+    "max_len": 192,
+    "target": "log1p(response_tokens)",
+    "learning_rate": 2e-05,
+    "best_epoch": 3,
+    "log_residual_offsets": [
+      -0.6935512073112701,
+      0.1737214460326797,
+      1.0272235476757563
+    ],
+    "test_mae": 51.79875224604104,
+    "test_rmse": 96.06536919689461,
+    "test_spearman": 0.7617095241371173,
+    "coverage_80": 0.8010012515644556
+  },
+  "offline": {
+    "negative": 21,
+    "rounds": 31,
+    "timings_ms": {
+      "32": 4.3388999911258,
+      "64": 4.375600008643232,
+      "128": 4.3147999967914075,
+      "256": 4.24850000126753,
+      "384": 4.223100011586212,
+      "512": 4.145600003539585,
+      "768": 3.8637999969068915,
+      "1000": 4.472800006624311
+    },
+    "errors": {
+      "all": {
+        "n": 566,
+        "constant_mae_ms": 0.10792243821680539,
+        "constant_mape_pct": 2.536521270519815,
+        "lookup_mae_ms": 0.11410706690760443,
+        "lookup_mape_pct": 2.7036785842551243
+      },
+      "prefill": {
+        "n": 1,
+        "constant_mae_ms": 0.33289999919361435,
+        "constant_mape_pct": 7.204224268981897,
+        "lookup_mae_ms": 0.33289999919361435,
+        "lookup_mape_pct": 7.204224268981897
+      },
+      "mixed": {
+        "n": 26,
+        "constant_mae_ms": 0.28570384613256183,
+        "constant_mape_pct": 6.1566116316618595,
+        "lookup_mae_ms": 0.2468769227841851,
+        "lookup_mape_pct": 5.595493547842061
+      },
+      "decode": {
+        "n": 539,
+        "constant_mae_ms": 0.09892931360310135,
+        "constant_mape_pct": 2.353237314326577,
+        "lookup_mae_ms": 0.10729666025625544,
+        "lookup_mape_pct": 2.555834920548284
+      }
+    }
+  },
+  "run": "20261220T083849_724531Z_train"
+}

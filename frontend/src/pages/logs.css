@@ -1,0 +1,29 @@
+.logs-page .page-intro { color: var(--heading-color); margin-bottom: 0; }
+.logs-page svg { color: var(--accent); }
+.log-filters { display: grid; grid-template-columns: 1fr 2fr .8fr; gap: 16px; }
+.atlas-card.event-terminal { background: #263d32; color: #f1e8d5; overflow: hidden; }
+.dark .event-terminal { background: #050d0a; }
+.event-terminal .ops-row { background: #182a21; padding: 16px var(--space); color: #c2cfca; font-size: 12px; }
+.event-terminal .atlas-section-title { display: flex; align-items: center; gap: 10px; font-size: 20px; color: #f1e8d5; }
+.event-terminal svg, .event-terminal button { color: #f0d9af; }
+.event-terminal > p { text-align: center; padding: 48px 12px; }
+.terminal-scroll { max-height: 560px; overflow: auto; scrollbar-color: #596f62 transparent; }
+.terminal-scroll table { width: 100%; white-space: nowrap; text-align: left; font: 12px/1.55 var(--mono); }
+.terminal-scroll thead { position: sticky; top: 0; z-index: 1; background: #182a21; }
+.dark .event-terminal .ops-row, .dark .terminal-scroll thead { background: #14251e; }
+.terminal-scroll th { color: #faf1dc; font: 550 12px/1.5 'Inter Variable', sans-serif; padding: 11px 12px; }
+.terminal-scroll td { padding: 9px 12px; border-top: 1px solid #99bea21f; color: #c4cecc; }
+.terminal-scroll :is(th,td):first-child { padding-left: var(--space); }
+.terminal-scroll td:last-child { min-width: 290px; padding-right: var(--space); white-space: pre-wrap; overflow-wrap: anywhere; font-family: 'Inter Variable', sans-serif; color: #f1e8d5; }
+.terminal-scroll tbody tr { cursor: pointer; }
+.terminal-scroll tbody tr:is(:hover, :focus-within) { background: #e4d7b410; }
+.terminal-scroll td:nth-child(4) { color: #cbb3ee; }
+.terminal-scroll td[data-service=scheduler] { color: #e6cda0; }
+.terminal-scroll td[data-service=executor] { color: #cbb3ee; }
+.terminal-scroll td[data-service=telemetry] { color: #8bcec0; }
+.terminal-scroll td[data-service=worker] { color: #bad7a6; }
+.terminal-scroll td[data-service=gateway] { color: #a2c5e6; }
+.atlas .terminal-scroll button:focus-visible { outline-color: #f0d9af; }
+@container workspace (max-width: 660px) {
+  .log-filters { grid-template-columns: minmax(0,1fr); }
+}

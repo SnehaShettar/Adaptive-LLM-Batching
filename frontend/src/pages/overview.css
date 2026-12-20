@@ -1,0 +1,33 @@
+.overview { container-type: inline-size; }
+.kpi-row, .latency-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.latency-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kpi, .latency { padding: 16px 19px; }
+.kpi h2, .latency h2 { font-size: 13px; font-weight: 550; display: flex; gap: 8px; align-items: center; }
+.kpi h2 { justify-content: space-between; }
+.kpi h2 svg, .latency h2 svg { color: var(--good); stroke-width: 1.7; flex-shrink: 0; }
+.dark :is(.kpi, .latency) h2 svg { color: var(--accent); }
+.kpi p, .latency p { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.metric { font: 520 34px/1.1 var(--metric); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.025em; white-space: nowrap; }
+.kpi .metric { margin-top: 7px; }
+.metric span { font-size: .62em; margin-left: .18em; letter-spacing: 0; }
+.latency { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.latency .metric { font-size: 27px; }
+@container (max-width: 980px) {
+  .kpi, .latency { padding: 13px; }
+  .kpi-row, .latency-row { gap: 12px; }
+  .kpi p, .latency p { font-size: 11px; }
+}
+@container (max-width: 790px) {
+  .kpi-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .kpi .metric { font-size: 28px; }
+  .latency { align-items: flex-start; flex-direction: column; }
+  .latency .metric { font-size: 24px; }
+}
+@container (max-width: 540px) {
+  .kpi-row, .latency-row { gap: 9px; }
+  .kpi h2 { font-size: 12px; gap: 3px; }
+  .kpi h2 svg { display: none; }
+  .latency-row { grid-template-columns: 1fr; }
+  .latency { flex-direction: row; align-items: center; }
+  .kpi { padding: 12px 10px; }
+}

@@ -1,77 +1,115 @@
-import React, { useState } from 'react';
+import { useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, FolderInput, RotateCcw } from 'lucide-react';
+import { Check, CircleAlert, Clock3, FolderInput, Radio, RotateCcw, Rows3 } from 'lucide-react';
 import { apiFetch } from '../api/client';
-import { ErrorBanner, PageHeader, SectionCard, StatusPill } from '../components/GlassUI';
+import { ModelMetrics, ModelQueryError, ModelTable, TechnicalName } from '../components/ModelData';
+import { Gold } from '../components/Star';
+
+type ArtifactType = 'output_length' | 'step_latency';
 
 interface RegistryEntry {
   model_id: string;
-  artifact_type: 'output_length' | 'step_latency';
-  model_family: string;
-  version: string;
-  target_inference_model: string;
-  hardware_target: string;
-  dataset_version: string;
-  evaluation_metrics: Record<string, unknown>;
+  artifact_type: ArtifactType;
   active: boolean;
   valid: boolean;
   builtin?: boolean;
   error?: string | null;
+  path?: string;
+  // An invalid entry can contain only its identifier, path and validation error.
+  model_family?: string;
+  version?: string;
+  target_inference_model?: string;
+  hardware_target?: string;
+  dataset_version?: string;
+  evaluation_metrics?: Record<string, unknown>;
 }
 
-export function ModelLaboratoryPage() {
-  const qc = useQueryClient();
-  const [importPath, setImportPath] = useState('');
-  const [err, setErr] = useState<string | null>(null);
+interface Registry {
+  active_output_length: string | null;
+  active_step_latency: string | null;
+  fallback_output_active: boolean;
+  fallback_latency_active: boolean;
+  output_length: RegistryEntry[];
+  step_latency: RegistryEntry[];
+  baselines: RegistryEntry[];
+}
 
-  const { data } = useQuery<{
-    active_output_length: string | null;
-    active_step_latency: string | null;
-    fallback_output_active: boolean;
-    fallback_latency_active: boolean;
-    output_length: RegistryEntry[];
-    step_latency: RegistryEntry[];
-    baselines: RegistryEntry[];
-  }>({
+function PredictorSelection({ registry, type }: { registry: Registry; type: ArtifactType }) {
+  const output = type === 'output_length';
+  const Icon = output ? Rows3 : Clock3;
+  const fallback = output ? registry.fallback_output_active : registry.fallback_latency_active;
+  const active = output ? registry.active_output_length : registry.active_step_latency;
+  const builtin = registry.baselines?.find(m => m.artifact_type === type && m.active);
+  const name = fallback ? builtin?.model_id ?? (output ? 'EMA' : 'Analytical roofline') : active;
+  return (
+    <div className="atlas-card model-selection">
+      <Icon size={21} />
+      <div>
+        <h2>{output ? 'Output-length predictor' : 'Step-latency predictor'}</h2>
+        <TechnicalName value={name ?? 'Unavailable'} />
+      </div>
+      {name && <span className="model-state" data-tone={fallback ? 'fallback' : 'active'}>
+        <Radio size={13} />{fallback ? 'Fallback' : 'Active'}
+      </span>}
+    </div>
+  );
+}
+
+function RegistryStatus({ entry }: { entry: RegistryEntry }) {
+  if (entry.active) return <span className="model-state" data-tone="active"><Radio size={13} />Active</span>;
+  if (entry.valid) return <span className="model-state"><Check size={13} />Validated</span>;
+  return <span className="model-state" data-tone="invalid"><CircleAlert size={13} />Invalid</span>;
+}
+
+export function ModelLaboratoryPage({ visible = true }: { visible?: boolean }) {
+  const qc = useQueryClient();
+  const gold = useId();
+  const [importPath, setImportPath] = useState('');
+  const [notice, setNotice] = useState<{ error: boolean; message: string } | null>(null);
+  const { data, error, isPending, refetch } = useQuery<Registry>({
     queryKey: ['registry'],
     queryFn: () => apiFetch('/api/v1/registry'),
+    enabled: visible,
   });
 
+  function refresh(message: string) {
+    setNotice({ error: false, message });
+    void qc.invalidateQueries({ queryKey: ['registry'] });
+    void qc.invalidateQueries({ queryKey: ['status'] });
+  }
+  function reportError(e: Error) {
+    setNotice({ error: true, message: e.message });
+  }
+
   const activateMut = useMutation({
-    mutationFn: (payload: { artifact_type: string; model_id: string | null }) =>
+    mutationFn: (payload: { artifact_type: ArtifactType; model_id: string }) =>
       apiFetch('/api/v1/registry/activate', { method: 'POST', body: JSON.stringify(payload) }),
-    onSuccess: () => {
-      setErr(null);
-      qc.invalidateQueries({ queryKey: ['registry'] });
-      qc.invalidateQueries({ queryKey: ['status'] });
-    },
-    onError: (e: Error) => setErr(e.message),
+    onSuccess: () => refresh('Activation completed.'),
+    onError: reportError,
   });
 
   const rollbackMut = useMutation({
-    mutationFn: (artifact_type: string) =>
+    mutationFn: (artifact_type: 'output_length') =>
       apiFetch(`/api/v1/registry/rollback?artifact_type=${artifact_type}`, { method: 'POST' }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['registry'] });
-      qc.invalidateQueries({ queryKey: ['status'] });
-    },
+    onSuccess: () => refresh('Output model rollback completed.'),
+    onError: reportError,
   });
 
   const importMut = useMutation({
-    mutationFn: () =>
+    mutationFn: (path: string) =>
       apiFetch('/api/v1/registry/import', {
         method: 'POST',
-        body: JSON.stringify({ path: importPath, activate: true }),
+        body: JSON.stringify({ path, activate: true }),
       }),
     onSuccess: () => {
       setImportPath('');
-      setErr(null);
-      qc.invalidateQueries({ queryKey: ['registry'] });
-      qc.invalidateQueries({ queryKey: ['status'] });
+      refresh('Artifact imported and activated.');
     },
-    onError: (e: Error) => setErr(e.message),
+    onError: reportError,
   });
 
+  if (!visible) return null;
+  const busy = importMut.isPending || activateMut.isPending || rollbackMut.isPending;
   const allModels = [
     ...(data?.baselines ?? []),
     ...(data?.output_length ?? []),
@@ -79,102 +117,67 @@ export function ModelLaboratoryPage() {
   ];
 
   return (
-    <div>
-      <PageHeader
-        title="Model Laboratory"
-        subtitle="Compare EMA/analytical baselines with imported ML/semantic predictors and residual latency artifacts."
-        badge={
-          <StatusPill tone={data?.fallback_output_active ? 'amber' : 'emerald'}>
-            {data?.fallback_output_active ? 'Fallback: EMA + Analytical' : `Active: ${data?.active_output_length}`}
-          </StatusPill>
-        }
-      />
-
-      {err && <div className="mb-4"><ErrorBanner message={err} /></div>}
-
-      <SectionCard
-        title="Import Validated Model Artifact"
-        description="Validates manifest.json, calibration.json, feature ordering, and blocks unsafe pickle/joblib files."
-        className="mb-6"
-      >
-        <div className="flex flex-wrap gap-3">
-          <input
-            type="text"
-            value={importPath}
-            onChange={(e) => setImportPath(e.target.value)}
-            placeholder="Path to artifact directory (e.g., models/output_length/ridge_v2)"
-            className="min-w-[280px] flex-1 rounded-lg border border-slate-300 bg-white/80 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
-          <button
-            onClick={() => importMut.mutate()}
-            disabled={!importPath || importMut.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500 disabled:opacity-50"
-          >
-            <FolderInput className="h-4 w-4" /> Import & Activate
+    <div className="atlas-stack model-lab">
+      {error && <ModelQueryError subject="Model registry" error={error} retry={() => void refetch()} />}
+      {data && <section className="model-selections" aria-label="Registry selections">
+        <PredictorSelection registry={data} type="output_length" />
+        <PredictorSelection registry={data} type="step_latency" />
+      </section>}
+      <section className="atlas-card model-import">
+        <h2 className="atlas-section-title">Import Validated Model Artifact</h2>
+        <p className="atlas-subtitle">Validates manifest.json, calibration.json, feature ordering, and blocks unsafe pickle/joblib files.</p>
+        <div className="model-actions">
+          <input type="text" aria-label="Artifact directory" value={importPath} spellCheck={false}
+            onChange={e => setImportPath(e.target.value)} placeholder="models/output_length/ridge_v2"
+            readOnly={importMut.isPending} />
+          <button type="button" className="model-submit" onClick={() => importMut.mutate(importPath)}
+            disabled={!importPath || busy} aria-busy={importMut.isPending}>
+            <FolderInput size={17} stroke={`url(#${gold})`}><defs><Gold id={gold} /></defs></FolderInput>
+            {importMut.isPending ? 'Importing…' : 'Import & Activate'}
           </button>
-          <button
-            onClick={() => rollbackMut.mutate('output_length')}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-          >
-            <RotateCcw className="h-4 w-4" /> Rollback Output Model
+          <button type="button" onClick={() => rollbackMut.mutate('output_length')}
+            disabled={busy} aria-busy={rollbackMut.isPending}>
+            <RotateCcw size={16} />{rollbackMut.isPending ? 'Rolling back…' : 'Rollback Output Model'}
           </button>
         </div>
-      </SectionCard>
+        {!busy && notice && <p role={notice.error ? 'alert' : 'status'} className="model-notice">{notice.message}</p>}
+      </section>
 
-      <SectionCard title="Registered Predictors & Residual Models" description="Controlled activation and champion/challenger metrics.">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200/80 text-xs uppercase text-slate-500 dark:border-slate-800">
-                <th className="py-2 pr-4">Model ID</th>
-                <th className="py-2 pr-4">Type</th>
-                <th className="py-2 pr-4">Family</th>
-                <th className="py-2 pr-4">Target HW / Model</th>
-                <th className="py-2 pr-4">Evaluation Metrics</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/50 dark:divide-slate-800/50">
-              {allModels.map((m) => (
-                <tr key={`${m.artifact_type}-${m.model_id}`}>
-                  <td className="py-2.5 pr-4 font-mono text-xs font-semibold">{m.model_id}</td>
-                  <td className="py-2.5 pr-4 text-xs">{m.artifact_type}</td>
-                  <td className="py-2.5 pr-4 text-xs">{m.model_family}</td>
-                  <td className="py-2.5 pr-4 text-xs">{m.hardware_target} · {m.target_inference_model}</td>
-                  <td className="py-2.5 pr-4 font-mono text-xs text-slate-500">
-                    {JSON.stringify(m.evaluation_metrics)}
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    {m.active ? (
-                      <StatusPill tone="emerald">Active</StatusPill>
-                    ) : m.valid ? (
-                      <StatusPill tone="slate">Validated</StatusPill>
-                    ) : (
-                      <StatusPill tone="rose">Invalid: {m.error}</StatusPill>
-                    )}
-                  </td>
-                  <td className="py-2.5">
-                    {!m.active && m.valid && (
-                      <button
-                        onClick={() =>
-                          activateMut.mutate({
-                            artifact_type: m.artifact_type,
-                            model_id: m.builtin ? 'fallback' : m.model_id,
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded border border-teal-500/40 px-2.5 py-1 text-xs font-medium text-teal-600 hover:bg-teal-500/10 dark:text-teal-400"
-                      >
-                        <Check className="h-3.5 w-3.5" /> Activate
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </SectionCard>
+      <ModelTable className="registry-table" title="Registered Predictors & Residual Models"
+        subtitle="Controlled activation and champion/challenger metrics."
+        columns={['Model ID', 'Type', 'Family', 'Target HW / Model', 'Evaluation Metrics', 'Status', 'Action']}
+        count={allModels.length}
+        empty={isPending ? 'Loading model registry…' : error ? 'Registry unavailable.' : 'No registered models.'}>
+        {allModels.map(m => {
+          const id = m.builtin ? 'fallback' : m.model_id;
+          const activating = activateMut.isPending && activateMut.variables.artifact_type === m.artifact_type &&
+            activateMut.variables.model_id === id;
+          return (
+            <tr key={`${m.artifact_type}-${m.path ?? m.model_id}`} data-active={m.active}>
+              <th scope="row" aria-label={m.error ? `${m.model_id} — ${m.error}` : m.model_id}>
+                <TechnicalName value={m.model_id} />
+                {m.error && <span className="registry-error">{m.error}</span>}
+              </th>
+              <td>{m.artifact_type}</td>
+              <td>{m.model_family ?? '—'}</td>
+              <td>{m.hardware_target ?? '—'}{m.target_inference_model && <span>{m.target_inference_model}</span>}</td>
+              <td><ModelMetrics name={m.model_id} metrics={m.evaluation_metrics} metadata={{
+                Version: m.version, Dataset: m.dataset_version, Directory: m.path,
+              }} /></td>
+              <td><RegistryStatus entry={m} /></td>
+              <td>
+                {!m.active && m.valid && (
+                  <button type="button" className="model-activate" disabled={busy} aria-busy={activating}
+                    aria-label={`Activate ${m.model_id}`}
+                    onClick={() => activateMut.mutate({ artifact_type: m.artifact_type, model_id: id })}>
+                    {activating ? 'Activating…' : 'Activate'}
+                  </button>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </ModelTable>
     </div>
   );
 }

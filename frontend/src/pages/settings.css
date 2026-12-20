@@ -1,0 +1,34 @@
+.settings-page .page-intro { margin: 0; flex-wrap: wrap; color: var(--heading-color); }
+.atlas-card.settings-current { background: var(--panel); color: #f1e8d5; }
+.settings-page .settings-current h2 { color: inherit; font-size: 20px; margin-bottom: 17px; }
+.settings-current dl { display: grid; grid-template-columns: .9fr 1.15fr 1fr 1.2fr; gap: 15px; }
+.settings-current dl > div { border-left: 1px solid #b18b53; padding-left: 16px; }
+.settings-current dt { color: #c1d1c6; font-size: 12px; }
+.settings-current dd { color: #f0d9af; font: 500 15px/1.45 var(--mono); margin-top: 6px; }
+.settings-form section {
+  border-top: 1px solid var(--line);
+  padding-block: 21px;
+  display: grid;
+  grid-template-columns: minmax(180px, .8fr) repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.settings-form section:last-child { border-bottom: 1px solid var(--line); }
+.settings-form h3 { font: 550 18px/1.35 var(--heading); display: flex; align-items: baseline; gap: 9px; color: var(--heading-color); }
+.settings-form h3 svg { color: var(--accent); transform: translateY(3px); flex-shrink: 0; }
+.settings-apply [role=status] { display: flex; align-items: center; gap: 8px; color: var(--good); font-size: 13px; }
+.settings-apply svg { flex-shrink: 0; }
+.settings-apply .ops-button { padding: 13px 18px; }
+@container workspace (max-width: 930px) {
+  .settings-form section, .settings-current dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-form h3 { grid-column: 1 / -1; }
+}
+@container workspace (max-width: 580px) {
+  .settings-form section { grid-template-columns: minmax(0, 1fr); }
+  .settings-current dd { font-size: 13px; }
+  .settings-current dl > div { padding-left: 10px; }
+  .settings-apply .ops-button { width: 100%; }
+}
+.settings-current dd span { font: 550 18px/1.15 var(--metric); }
+.settings-apply .ops-button[aria-busy=true] svg { animation: settings-saving .9s ease-in-out infinite alternate; }
+@keyframes settings-saving { to { opacity: .4; } }
+.settings-apply [role=status]:not(:empty) { animation: ops-appear .18s ease-out; }

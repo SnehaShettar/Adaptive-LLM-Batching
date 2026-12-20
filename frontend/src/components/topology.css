@@ -1,0 +1,134 @@
+.topology { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 26%, 355px); overflow: hidden; }
+.topology-main { display: flex; flex-direction: column; min-width: 0; }
+.topology-header, .topology-header h2, .topology-state, .topology-footer, .topology-footer span, .inspector-heading,
+.inspector-heading span, .inspector-heading button { display: flex; align-items: center; }
+.topology-header { min-height: 59px; padding: 12px 20px; gap: 14px; }
+.topology-header h2 { gap: 11px; flex: 1; }
+.topology-header h2 svg { color: var(--accent); }
+.topology-state { gap: 6px; font-size: 12px; color: var(--muted); }
+.topology-map {
+  position: relative;
+  flex: 1;
+  container-type: inline-size;
+  min-height: clamp(325px, 29cqw, 390px);
+  border-block: 1px solid var(--line);
+  background: radial-gradient(ellipse at 48% 44%, #efeeea 0%, #efeeea44 44%, transparent 80%), var(--canvas);
+  isolation: isolate;
+  overflow: hidden;
+}
+.topology-map::before, .exec-map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(currentColor .8px, transparent .95px) center / 18px 18px;
+  opacity: .13;
+  mask-image: radial-gradient(ellipse, transparent 10%, #000 70%);
+  pointer-events: none;
+}
+.dark .topology-map {
+  --wire: #596966;
+  background: radial-gradient(ellipse at 48% 44%, #2b444666, transparent 68%), var(--canvas);
+}
+.subsystem {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24%;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.25cqw, 14px);
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  padding: 13px 1.65cqw;
+  background: var(--card);
+  box-shadow: 0 4px 10px #1a271912, inset 0 1px #ffffff33;
+  text-align: left;
+  font-weight: 550;
+  font-size: clamp(12px, 1.62cqw, 14px);
+  line-height: 1.25;
+  transition: transform .2s, background .2s, box-shadow .2s;
+}
+.subsystem::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  border: 1px solid #90764c;
+}
+.subsystem:not(.sys-queue, .sys-hardware)::after { right: auto; left: -4px; }
+.subsystem svg { flex: none; color: var(--good); }
+.subsystem span { display: block; }
+.subsystem small { margin-top: 5px; display: block; font-size: 11px; font-weight: 450; color: var(--muted); }
+.subsystem[aria-pressed=true], .subsystem:hover {
+  background: var(--selected);
+  box-shadow: 0 0 0 1px #b18b53, 0 4px 10px #80613b24;
+}
+.subsystem[data-active=true] {
+  transform: translate(-50%,calc(-50% - 2px));
+  border-color: #b18b53;
+  box-shadow: 0 0 13px #ceaa68a1;
+}
+.subsystem[data-active=true]::after { box-shadow: 0 0 7px 3px #ffde91; }
+.engine {
+  position: absolute;
+  display: block;
+  width: min(38%, 305px);
+  top: 42.65%;
+  left: 48.125%;
+  transform: translate(-50%, -50%);
+  border-radius: 45%;
+}
+.engine[data-active=true] .harp-orb, .engine:hover .harp-orb { filter: drop-shadow(0 0 10px #9867e052); }
+.engine span { position: absolute; top: 95%; width: 100%; left: 0; font: 560 clamp(15px,2.3cqw,21px)/1.2 var(--heading); letter-spacing: -.02em; }
+.engine small { display: block; margin-top: 6px; font: 650 10px/1.3 'Inter Variable', sans-serif; letter-spacing: .21em; text-transform: uppercase; color: var(--accent); }
+.topology-footer { margin: 0 20px; gap: 8px 20px; padding-block: 13px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.topology-footer span { gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.topology-footer span:last-child { margin-left: auto; }
+.topology-footer b { font-weight: 550; color: var(--ink); }
+.inspector { border-left: 1px solid var(--line); padding: 16px 20px; min-width: 0; overflow-wrap: anywhere; }
+.inspector-heading { justify-content: space-between; gap: 5px; }
+.inspector-heading span { gap: 7px; font-size: 11px; text-transform: uppercase; font-weight: 650; letter-spacing: .11em; color: var(--accent); }
+.inspector-heading button { gap: 6px; font-size: 11px; border: 1px solid var(--border); padding: 5px 9px; border-radius: 16px; }
+.inspector-heading button[aria-pressed=true] { background: var(--selected); color: var(--good); border-color: transparent; font-weight: 550; }
+.inspector h3 { font: 540 20px/1.2 var(--heading); letter-spacing: -.025em; margin: 19px 0 6px; }
+.inspector p, .inspector-log { font-size: 12px; line-height: 1.55; color: var(--muted); }
+.inspector dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 16px 0; }
+.inspector dl div { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; }
+.inspector dl div:first-child { grid-column: 1/-1; background: var(--panel); color: #f1e8d5; border-color: transparent; }
+.inspector dt { font-size: 11px; }
+.inspector dd { font: 500 21px/1.2 var(--metric); margin-top: 3px; }
+.inspector dl div:first-child dd { font-size: 24px; color: #e6cda0; }
+.inspector-log { border-top: 1px solid var(--line); }
+.inspector-log h4 { font-size: 11px; margin: 11px 0 2px; font-weight: 600; color: var(--ink); }
+.inspector-log p { max-height: 56px; overflow-y: auto; scrollbar-width: thin; }
+.inspector-log summary { cursor: pointer; font-size: 11px; color: var(--accent); }
+@container (max-width: 900px) {
+  .topology { grid-template-columns: 1fr; }
+  .inspector { border-left: 0; border-top: 1px solid var(--line); }
+  .inspector dl { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .inspector dl div:first-child { grid-column: auto; }
+}
+@container (max-width: 690px) {
+  .subsystem { padding: 10px 4px; flex-direction: column; text-align: center; }
+  .subsystem small { margin-top: 2px; }
+  .topology-header { padding: 10px 12px; gap: 8px; }
+  .topology-header h2 { font-size: 18px; gap: 7px; }
+  .topology-footer { font-size: 11px; margin-inline: 12px; gap: 6px 12px; }
+  .topology-footer span:last-child { margin-left: 0; }
+}
+@container (max-width: 485px) {
+  .topology-header h2 svg, .topology-state svg { display: none; }
+  .topology-header { flex-wrap: wrap; }
+  .topology-state { font-size: 10px; }
+  .topology-map { min-height: 325px; }
+  .subsystem { font-size: 11px; width: 27%; gap: 4px; }
+  .subsystem small { font-size: 10px; }
+  .engine span { top: 120%; font-size: 14px; }
+  .engine small { font-size: 8px; letter-spacing: .11em; }
+  .inspector { padding: 14px; }
+  .inspector dl { grid-template-columns: 1fr 1fr; }
+  .inspector dl div:first-child { grid-column: 1/-1; }
+}

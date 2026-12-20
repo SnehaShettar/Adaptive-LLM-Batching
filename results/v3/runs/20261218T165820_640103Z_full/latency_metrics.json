@@ -1,0 +1,6 @@
+{
+  "train_steps": 497,
+  "test_steps": 566,
+  "roofline_mape_pct": 43.85642654969135,
+  "ridge_mape_pct": 3.230320539293277
+}

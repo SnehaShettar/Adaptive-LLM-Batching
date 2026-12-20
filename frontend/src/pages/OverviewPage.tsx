@@ -1,190 +1,73 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { Activity, CheckCircle2, Cpu, Gauge, Layers, Zap } from 'lucide-react';
-import { apiFetch, StatusSnapshot } from '../api/client';
-import { ErrorBanner, MetricCard, PageHeader, SectionCard, StatusPill } from '../components/GlassUI';
+import v3 from '../api/collegeV3.json';
+import { Activity, Clock3, Database, Gauge, Layers3, Timer, Zap } from 'lucide-react';
+import { useRuntime } from '../api/runtime';
+import { Topology } from '../components/Topology';
+import { Performance } from '../components/Performance';
+import './overview.css';
 
 export function OverviewPage() {
-  const { data: status, error: stErr } = useQuery<StatusSnapshot>({
-    queryKey: ['status'],
-    queryFn: () => apiFetch<StatusSnapshot>('/api/v1/status'),
-    refetchInterval: 1000,
-  });
+  const { status: s } = useRuntime();
+  const recorded = !s;
+  const h = v3.harp;
+  const cards = recorded ? [
+    {label:'Recorded requests',icon:Layers3,value:60,unit:'per seed',detail:'RTX 4500 Ada · HARP · 3 seeds'},
+    {label:'Output Throughput',icon:Zap,value:Number(h.throughput_tok_s).toFixed(2),unit:'tok/s',detail:'V3 replay · 30 req/s offered'},
+    {label:'SLO Attainment',icon:Gauge,value:(100*Number(h.slo_attainment)).toFixed(1),unit:'%',detail:'Recorded · TTFT ≤ 1 s · TPOT ≤ 50 ms'},
+    {label:'KV-Cache Utilization',icon:Database,value:(100*Number(h.mean_kv_util)).toFixed(2),unit:'%',detail:'Replay mean · 2,048 blocks'},
+  ] : [
+    {
+      label: 'Active Requests', icon: Layers3, value: s?.active_requests,
+      detail: s && `${s.waiting_requests} waiting · ${s.completed_requests} completed`,
+    },
+    {
+      label: 'Output Throughput', icon: Zap, value: s?.output_tokens_per_s, unit: 'tok/s',
+      detail: s && `${s.requests_per_s} req/s · ${s.total_generated_tokens} tokens`,
+    },
+    {
+      label: 'SLO Attainment', icon: Gauge,
+      value: s?.completed_requests ? (s.slo_attainment * 100).toFixed(1) : null, unit: '%',
+      detail: s && (s.completed_requests ? `Goodput ${s.slo_goodput_req_s} req/s` : 'No completed requests'),
+    },
+    {
+      label: 'KV-Cache Utilization', icon: Database, value: s && (s.kv_utilization * 100).toFixed(1), unit: '%',
+      detail: s && `${s.kv_used_blocks} / ${s.kv_total_blocks} blocks · ${s.total_preemptions} preemptions`,
+    },
+  ];
 
-  const { data: ts } = useQuery<{ points: Array<Record<string, number>> }>({
-    queryKey: ['timeseries'],
-    queryFn: () => apiFetch('/api/v1/telemetry/timeseries?limit=120'),
-    refetchInterval: 1500,
-  });
-
-  const { data: logs } = useQuery<{ events: Array<Record<string, unknown>> }>({
-    queryKey: ['recent-logs'],
-    queryFn: () => apiFetch('/api/v1/logs?limit=15'),
-    refetchInterval: 1500,
-  });
-
-  const points = ts?.points ?? [];
+  const latencies = recorded ? [
+    {label:'P99 TTFT',detail:'Recorded · First token',value:(1000*Number(h.ttft_p99)).toFixed(2),icon:Timer},
+    {label:'P99 TPOT',detail:'Recorded · Per output token',value:(1000*Number(h.tpot_p99)).toFixed(2),icon:Clock3},
+    {label:'P99 ITL',detail:'Recorded · Inter-token',value:(1000*Number(h.itl_p99)).toFixed(2),icon:Activity},
+  ] : [
+    { label: 'P99 TTFT', detail: 'Time to First Token', value: s?.ttft_p99_ms, icon: Timer },
+    { label: 'P99 TPOT', detail: 'Time per Output Token', value: s?.tpot_p99_ms, icon: Clock3 },
+    { label: 'P99 ITL', detail: 'Inter-Token Latency', value: s?.itl_p99_ms, icon: Activity },
+  ];
 
   return (
-    <div>
-      <PageHeader
-        title="Platform Overview"
-        subtitle="Real-time serving metrics, iteration-level scheduler telemetry, and hardware health."
-        badge={
-          <StatusPill tone={status?.running ? 'emerald' : 'rose'}>
-            {status?.running ? 'Worker Healthy' : 'Worker Stopped'}
-          </StatusPill>
-        }
-      />
-
-      {stErr && <ErrorBanner message={(stErr as Error).message} />}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          label="Active / Waiting / Done"
-          value={`${status?.active_requests ?? 0} / ${status?.waiting_requests ?? 0} / ${status?.completed_requests ?? 0}`}
-          subtext={`Iteration #${status?.iteration ?? 0} · ${status?.total_generated_tokens ?? 0} tokens generated`}
-          accent="sky"
-          icon={<Layers className="h-4 w-4" />}
-        />
-        <MetricCard
-          label="Output Throughput"
-          value={`${status?.output_tokens_per_s ?? 0} tok/s`}
-          subtext={`${status?.requests_per_s ?? 0} req/s · Goodput ${status?.slo_goodput_req_s ?? 0} req/s`}
-          accent="teal"
-          icon={<Zap className="h-4 w-4" />}
-        />
-        <MetricCard
-          label="SLO Goodput & Attainment"
-          value={`${((status?.slo_attainment ?? 1) * 100).toFixed(1)}%`}
-          subtext={`Targets: TTFT <= ${status?.ttft_slo ?? 2}s, TPOT <= ${(status?.tpot_slo ?? 0.1) * 1000}ms`}
-          accent="indigo"
-          icon={<CheckCircle2 className="h-4 w-4" />}
-        />
-        <MetricCard
-          label="KV-Cache Utilization"
-          value={`${((status?.kv_utilization ?? 0) * 100).toFixed(1)}%`}
-          subtext={`${status?.kv_used_blocks ?? 0}/${status?.kv_total_blocks ?? 0} blocks · ${status?.total_preemptions ?? 0} preemptions`}
-          accent="amber"
-          icon={<Cpu className="h-4 w-4" />}
-        />
+    <div className="atlas-stack overview">
+      <div className="kpi-row">
+        {cards.map(({ label, icon: Icon, value, unit, detail }) =>
+          <section key={label} className="atlas-card kpi">
+            <h2>{label}<Icon size={19} /></h2>
+            <div className="metric">{value ?? '—'}{value != null && unit && <span>{unit}</span>}</div>
+            <p>{detail ?? 'Unavailable'}</p>
+          </section>
+        )}
       </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <MetricCard
-          label="P99 TTFT"
-          value={`${status?.ttft_p99_ms ?? 0} ms`}
-          subtext="Time to first token (99th percentile)"
-        />
-        <MetricCard
-          label="P99 TPOT"
-          value={`${status?.tpot_p99_ms ?? 0} ms`}
-          subtext="Mean time per output token (P99)"
-        />
-        <MetricCard
-          label="P99 Inter-Token Latency"
-          value={`${status?.itl_p99_ms ?? 0} ms`}
-          subtext="Consecutive decode token gap (P99)"
-        />
+      <Topology />
+      <div className="latency-row">
+        {latencies.map(({ label, detail, value, icon: Icon }) => (
+          <section className="atlas-card latency" key={label}>
+            <div>
+              <h2><Icon size={16} />{label}</h2>
+              <p>{detail}</p>
+            </div>
+            <div className="metric">{value ? <>{value}<span>ms</span></> : '—'}</div>
+          </section>
+        ))}
       </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <SectionCard
-          title="Predicted vs Measured Step Latency (ms)"
-          description="Live iteration duration tracked by the scheduling worker."
-          right={<Activity className="h-4 w-4 text-teal-500" />}
-        >
-          <div className="h-64 w-full">
-            {points.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-sm text-slate-500">
-                Submit prompts in Live Inference Playground to stream step latency data.
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={points}>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
-                  <XAxis dataKey="iteration" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} unit="ms" />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="measured_ms" name="Measured (ms)" stroke="#0d9488" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="predicted_ms" name="Predicted (ms)" stroke="#0284c7" strokeDasharray="4 4" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </SectionCard>
-
-        <SectionCard
-          title="Dynamic Token Budget & KV Pressure"
-          description="Per-step token budget and KV block occupancy over iterations."
-          right={<Gauge className="h-4 w-4 text-sky-500" />}
-        >
-          <div className="h-64 w-full">
-            {points.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-sm text-slate-500">
-                No scheduling iterations recorded yet.
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={points}>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
-                  <XAxis dataKey="iteration" tick={{ fontSize: 12 }} />
-                  <YAxis yAxisId="left" tick={{ fontSize: 12 }} />
-                  <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 12 }} unit="%" />
-                  <Tooltip />
-                  <Area yAxisId="left" type="monotone" dataKey="budget" name="Token Budget" stroke="#6366f1" fill="#6366f1" fillOpacity={0.18} />
-                  <Area yAxisId="right" type="monotone" dataKey="kv_util" name="KV Util (%)" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.15} />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </SectionCard>
-      </div>
-
-      <div className="mt-6">
-        <SectionCard
-          title="Recent Scheduling & Lifecycle Events"
-          description={`Active policy: ${status?.scheduler ?? '—'} · Model: ${status?.model_id ?? '—'} · Predictor: ${status?.predictor ?? '—'}`}
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-300/80 text-sm uppercase text-slate-600">
-                  <th className="py-2.5 pr-4">ID</th>
-                  <th className="py-2.5 pr-4">Service</th>
-                  <th className="py-2.5 pr-4">Event</th>
-                  <th className="py-2.5 pr-4">Req / Iter</th>
-                  <th className="py-2.5">Message</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/70">
-                {(logs?.events ?? []).slice().reverse().map((ev) => (
-                  <tr key={String(ev.event_id)} className="hover:bg-white/60">
-                    <td className="py-2.5 pr-4 font-mono text-sm text-slate-600">#{String(ev.event_id)}</td>
-                    <td className="py-2.5 pr-4 text-sm font-semibold">{String(ev.service)}</td>
-                    <td className="py-2.5 pr-4 font-mono text-sm font-semibold text-teal-700">{String(ev.event_type)}</td>
-                    <td className="py-2.5 pr-4 font-mono text-sm text-slate-600">
-                      {ev.req_id != null ? `req ${String(ev.req_id)}` : ev.iteration != null ? `iter ${String(ev.iteration)}` : '—'}
-                    </td>
-                    <td className="py-2.5 text-sm text-slate-800">{String(ev.message)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </SectionCard>
-      </div>
+      <Performance />
     </div>
   );
 }

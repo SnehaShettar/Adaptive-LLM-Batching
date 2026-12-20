@@ -1,0 +1,26 @@
+{
+  "commit": "2c7fefe4c9714731b9b7d0c02d6e5d2bd479eba6",
+  "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+  "os": "Windows",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "transformers": "4.53.3",
+  "args": {
+    "mode": "qwen",
+    "seeds": 1,
+    "requests": 60,
+    "baselines": false,
+    "size": "1.5",
+    "epochs": 3,
+    "batch": 8
+  },
+  "gpu": "NVIDIA RTX 4500 Ada Generation",
+  "capability": [
+    8,
+    9
+  ],
+  "free_total_bytes": [
+    24311234560,
+    25762988032
+  ]
+}

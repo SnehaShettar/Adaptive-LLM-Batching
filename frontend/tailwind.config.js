@@ -6,7 +6,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Arial', 'Helvetica Neue', 'Helvetica', 'system-ui', 'sans-serif'],
-        serif: ['Georgia', 'Times New Roman', 'serif'],
+        serif: ['Book Antiqua', 'Constantia', 'Source Serif 4 Variable', 'serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
     },

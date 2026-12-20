@@ -85,17 +85,26 @@ export async function apiFetch<T = unknown>(url: string, init?: RequestInit): Pr
     },
     ...init,
   });
-  if (!res.ok) {
-    let msg = `HTTP ${res.status}`;
-    try {
-      const data = await res.json();
-      msg = data.detail || JSON.stringify(data);
-    } catch {
-      msg = await res.text();
-    }
-    throw new Error(msg);
-  }
+  if (!res.ok) throw await responseError(res);
   return res.json() as Promise<T>;
+}
+
+// FastAPI validation errors have a list of details. A disconnected proxy may
+// instead send an empty or plain-text body. Consume the response only once.
+export async function responseError(res: Response): Promise<Error> {
+  const body = await res.text();
+  const fallback = `HTTP ${res.status} ${res.statusText}`.trim();
+  try {
+    const detail = JSON.parse(body)?.detail;
+    if (Array.isArray(detail)) {
+      return new Error(detail.map(item =>
+        [item.loc?.join('.'), item.msg].filter(Boolean).join(' — ')
+      ).join('\n') || fallback);
+    }
+    return new Error(typeof detail === 'string' ? detail : body || fallback);
+  } catch {
+    return new Error(body || fallback);
+  }
 }
 
 export const MODE_LABELS: Record<string, { label: string; color: string }> = {
