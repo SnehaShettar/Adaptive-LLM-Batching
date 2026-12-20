@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import v3 from '../api/collegeV3.json';
 import { Activity, Clock3, Database, Gauge, Layers3, Timer, Zap } from 'lucide-react';
 import { useRuntime } from '../api/runtime';
@@ -68,6 +69,12 @@ export function OverviewPage() {
         ))}
       </div>
       <Performance />
+      <section className="atlas-card dataset-brief" aria-label="Recorded V3 dataset">
+        <h2>DistilBERT · V3 dataset</h2>
+        <p><strong>{Object.values(v3.training.counts).reduce((sum, n) => sum + n, 0).toLocaleString('en-US')} prompt–response pairs</strong>
+          {' '}from <strong>{Object.keys(v3.training.sources).length} sources</strong> for output length prediction.
+          {' '}<Link to="/datasets">View sources and splits</Link></p>
+      </section>
     </div>
   );
 }

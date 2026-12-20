@@ -1,3 +1,4 @@
+import v3 from '../api/collegeV3.json';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Download } from 'lucide-react';
@@ -41,6 +42,7 @@ export function DatasetsPage({ visible = true }: { visible?: boolean }) {
   return <div className="atlas-stack">
     <SectionHeading title="Dataset Explorer" description="Inspect versioned prompt-length, hardware-latency, and BurstGPT-style arrival trace datasets."
       actions={<span className="ops-tag" data-tone="gold">Manifest v{data?.version ?? '2.0.0'}</span>} />
+    <DatasetBrief />
     <OperationError error={error} />
     {isPending && <p role="status">Loading datasets…</p>}
     {data && !active && <div className="atlas-card ops-card">
@@ -112,4 +114,30 @@ function DatasetDetail({ dataset }: { dataset: DatasetInfo }) {
         <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
     </Inspector>}
   </>;
+}
+
+const sourceNames: Record<string, string> = {
+  'tatsu-lab/alpaca': 'Alpaca',
+  'databricks/databricks-dolly-15k': 'Dolly 15k',
+  'iamtarun/python_code_instructions_18k_alpaca': 'Python Code Instructions',
+  'OpenAssistant/oasst1': 'OASST1',
+};
+
+function DatasetBrief() {
+  const { counts, sources, max_len } = v3.training;
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const split = { Training: counts.train, Validation: counts.val, Calibration: counts.calibration, Test: counts.test };
+  return <section className="atlas-card dataset-brief" aria-label="V3 predictor dataset">
+    <h2>Output length prediction · V3</h2>
+    <p><strong>{total.toLocaleString('en-US')} unique prompt–response pairs</strong> from <strong>{Object.keys(sources).length} datasets</strong> for DistilBERT fine-tuning and evaluation.</p>
+    <p className="source-list">{Object.entries(sources).map(([id, n]) =>
+      <span key={id}>{sourceNames[id] ?? id} <strong>{n.toLocaleString('en-US')}</strong></span>
+    )}</p>
+    <dl>{Object.entries(split).map(([label, n]) =>
+      <div key={label}><dt>{label}</dt><dd>{n.toLocaleString('en-US')}</dd></div>
+    )}</dl>
+    <p><strong>Input</strong> · Prompt text, up to {max_len} input tokens.
+      {' '}<strong>Target</strong> · Log of one plus the response token count.</p>
+    <p>The calibration split sets the prediction interval. The test split measures accuracy on unseen examples.</p>
+  </section>;
 }
