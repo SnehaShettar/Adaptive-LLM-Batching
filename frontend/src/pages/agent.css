@@ -1,0 +1,41 @@
+.agent-page .page-intro > div:first-child { flex: 1 1 420px; }
+.agent-page .page-intro .ops-actions { flex-shrink: 0; }
+.agent-page .workspace-kpis { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.agent-page .workspace-metric:first-child .workspace-value, .agent-summary svg { color: var(--violet); }
+.agent-page .workspace-metric:last-child .workspace-value { color: var(--accent); }
+.atlas-card.agent-summary { display: flex; align-items: center; gap: 14px; padding: 18px var(--space); border-left: 3px solid var(--violet); }
+.agent-summary svg { flex: none; }
+.agent-summary[aria-busy=true] svg { animation: analysis-pulse 1s ease-in-out infinite alternate; }
+@keyframes analysis-pulse { to { opacity: .35; } }
+.agent-protection { display: flex; flex-wrap: wrap; gap: 7px 15px; color: var(--muted); font-size: 13px; }
+.agent-protection strong { color: var(--accent); display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .08em; }
+.agent-notice { color: var(--good); font-weight: 550; }
+.agent-panels { display: grid; grid-template-columns: minmax(0,7fr) minmax(0,5fr); gap: 18px; align-items: start; }
+.recommendation { border-radius: 11px; background: var(--surface); padding: 17px; border: 1px solid var(--line); font-size: 13px; }
+.recommendation h3 { color: var(--heading-color); font-size: 16px; font-weight: 600; margin: 13px 0 6px; }
+.recommendation p { line-height: 1.65; }
+.recommendation dl { display: grid; gap: 7px 12px; grid-template-columns: auto 1fr; margin: 14px 0; }
+.recommendation dt { color: var(--violet); font-weight: 550; }
+.recommendation summary { cursor: pointer; font: 12px/1.5 var(--mono); color: var(--muted); }
+.recommendation .ops-actions { border-top: 1px solid var(--line); padding-top: 15px; margin-top: 15px; }
+.atlas-card.agent-audit { background: var(--panel); color: #f1e8d5; }
+.agent-audit .atlas-section-title { color: inherit; }
+.agent-audit :is(.atlas-subtitle, .ops-empty, .ops-json) { color: #c1d1c6; }
+.agent-audit article { border-top: 1px solid #9eaf9d40; margin-top: 16px; padding-top: 16px; font-size: 13px; }
+.agent-audit strong { color: #f0d9af; font-weight: 550; }
+.agent-audit time { color: #c4cecc; font: 12px/1.5 var(--mono); }
+.agent-audit article p { margin: 9px 0; }
+.agent-audit pre { padding: 10px 12px; background: #819d8c15; border-radius: 7px; }
+@container workspace (max-width: 880px) {
+  .agent-panels { grid-template-columns: minmax(0,1fr); }
+  .agent-page .page-intro { flex-wrap: wrap; }
+}
+@container workspace (max-width: 590px) {
+  .agent-page .workspace-kpis { grid-template-columns: minmax(0,1fr); }
+  .agent-page .page-intro > div:first-child { flex-basis: auto; }
+  .recommendation dl { grid-template-columns: 1fr; }
+}
+.recommendation { transition: border-color .18s, box-shadow .18s; }
+.recommendation[data-status=pending] { border-color: #b18b53; }
+.recommendation:hover { box-shadow: var(--shadow); }
+.agent-audit article { animation: ops-appear .18s ease-out; }

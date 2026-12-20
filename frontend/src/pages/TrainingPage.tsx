@@ -1,8 +1,8 @@
-import React from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { BookOpen, History } from 'lucide-react';
 import { apiFetch } from '../api/client';
-import { PageHeader, SectionCard, StatusPill } from '../components/GlassUI';
+import { ModelMetrics, ModelQueryError, ModelTable, TechnicalName } from '../components/ModelData';
 
 interface TrainingRun {
   run_id: string;
@@ -10,117 +10,172 @@ interface TrainingRun {
   model_family: string;
   dataset_version: string;
   hardware_target: string;
-  evaluation_metrics: Record<string, number>;
+  evaluation_metrics?: Record<string, unknown>;
   history_rows?: Array<Record<string, string>>;
   provenance?: string;
 }
 
+const testColumns = {
+  model: 'Model', mae: 'MAE', medae: 'MedAE', rmse: 'RMSE', spearman: 'Spearman',
+  kendall: 'Kendall', cov_80: '80% Coverage', width: 'Width', overhead_ms: 'Overhead (ms)',
+};
+
+function comparisonData(runs: TrainingRun[]) {
+  const history = runs.find(r => r.run_id === 'val_comparison_all_models')?.history_rows;
+  if (history?.length) {
+    return {
+      source: 'validation',
+      rows: history.map(r => ({
+        name: r.model,
+        // Preserve CSV precision for labels. Empty cells are not zero-error predictions.
+        mae: String(r.mae ?? '').trim() && Number.isFinite(Number(r.mae)) ? String(r.mae) : null,
+      })),
+    };
+  }
+  return {
+    source: 'artifacts',
+    rows: runs.flatMap(r => {
+      const mae = r.evaluation_metrics?.mae;
+      return typeof mae === 'number' && Number.isFinite(mae)
+        ? [{ name: r.run_id, mae: String(mae) }] : [];
+    }),
+  };
+}
+
+// A row includes the category label, value and bar in one focusable target.
+// Horizontal bars leave room for full model names, including on touch screens.
+function ComparisonChart({ runs, unavailable }: { runs: TrainingRun[]; unavailable: string }) {
+  const { rows, source } = comparisonData(runs);
+  const [selected, select] = useState<number | null>(null);
+  const tooltip = useId();
+  const tip = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const node = tip.current;
+    if (!node) return;
+    const row = node.parentElement!;
+    const position = () => {
+      node.toggleAttribute('data-below', row.getBoundingClientRect().top < node.offsetHeight + 8);
+    };
+    position();
+    window.addEventListener('scroll', position, true);
+    window.addEventListener('resize', position);
+    return () => {
+      window.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', position);
+    };
+  }, [selected]);
+  const maximum = rows.reduce((max, row) => Math.max(max, Number(row.mae)), 0);
+  // Four equal intervals starting at zero. Round only the scale, never the samples.
+  const unit = 10 ** Math.floor(Math.log10(maximum / 4 || 1));
+  const step = Math.ceil(maximum / (4 * unit) || 1) * unit;
+  const history = source === 'validation';
+  return (
+    <section className="model-chart" aria-labelledby="model-chart-heading">
+      <h2 id="model-chart-heading">{history ? `${rows.length}-Model Output-Length Validation Comparison (Kaggle T4)`
+        : rows.length ? 'Output-Length Comparison' : 'Output-Length Validation Comparison'}</h2>
+      <p>Mean absolute error in tokens · Lower is better</p>
+      {history && <p>Recorded Kaggle Tesla T4 validation · Four public datasets</p>}
+      {!history && rows.length > 0 && <p>Artifact metrics shown because the validation history is unavailable.</p>}
+      {rows.length ? (
+        <div className="model-plot">
+          <div className="model-axis" aria-hidden="true">
+            <span>Model</span>
+            <div>{[0, 1, 2, 3, 4].map(i => <span key={i} style={{ left: `${25 * i}%` }}>
+              {Number((i * step).toPrecision(6))}
+            </span>)}</div>
+            <span>MAE</span>
+          </div>
+          {rows.map(({ name, mae }, i) => {
+            const active = selected === i;
+            const label = name || 'Identifier unavailable';
+            const value = mae == null ? 'Unavailable' : `${mae} tokens`;
+            return (
+              <button type="button" className="model-bar" key={i} data-highlight={active}
+                aria-label={`${label}, MAE ${value}`} aria-describedby={active ? tooltip : undefined}
+                onPointerEnter={() => select(i)} onPointerLeave={e => { if (e.pointerType !== 'touch') select(null); }}
+                onFocus={() => select(i)} onClick={() => select(i)}
+                onBlur={() => select(null)} onKeyDown={e => { if (e.key === 'Escape') select(null); }}>
+                <span>{label}</span>
+                <span className="model-track">
+                  {mae != null && <span style={{ width: `${100 * Number(mae) / (4 * step)}%` }} />}
+                </span>
+                <strong>{mae ?? '—'}</strong>
+                {active && <span role="tooltip" ref={tip} id={tooltip} className="model-tooltip">
+                  <b>{label}</b><span>MAE <strong>{value}</strong></span>
+                </span>}
+              </button>
+            );
+          })}
+        </div>
+      ) : <p className="model-chart-empty" role="status">{unavailable || 'No training comparison metrics loaded yet.'}</p>}
+    </section>
+  );
+}
+
+function TrainingNotebooks() {
+  return (
+    <section className="atlas-card model-notebooks">
+      <h2 className="atlas-section-title">Training Pipelines &amp; Notebooks</h2>
+      <p className="atlas-subtitle">Reproducible Kaggle &amp; Colab GPU workflows exporting safe NPZ + safetensors + calibration artifacts.</p>
+      <article>
+        <h3><BookOpen size={17} />Output-Length Prediction</h3>
+        <TechnicalName value="notebooks/01_Output_Length_Prediction_Kaggle.ipynb" />
+        <p>Trained on Dolly-15k, OpenAssistant OASST1, Stanford Alpaca, and Python Code Instructions 18k with
+          leak-free hash-grouped splits, comparing EMA, medians, Ridge, TF-IDF + Ridge, Random Forest,
+          XGBoost, LightGBM, CatBoost, Frozen MiniLM, Fine-Tuned MiniLM, and Fine-Tuned DistilBERT multi-head encoders.</p>
+      </article>
+      <article>
+        <h3><BookOpen size={17} />Hardware Latency Prediction</h3>
+        <TechnicalName value="notebooks/02_Hardware_Latency_Prediction.ipynb" />
+        <p>Historical Colab GPU calibration measured Tesla T4 CUDA step latencies. The notebook reports a
+          reduction in MAPE from <strong>74.28%</strong> (analytical roofline) to <strong>10.10%</strong> (residual Ridge).</p>
+      </article>
+    </section>
+  );
+}
+
 export function TrainingPage() {
-  const { data } = useQuery<{ runs: TrainingRun[] }>({
+  const { data, error, isPending, refetch } = useQuery<{ runs: TrainingRun[] }>({
     queryKey: ['training-runs'],
     queryFn: () => apiFetch('/api/v1/training/runs'),
   });
-
   const runs = data?.runs ?? [];
-
-  const comparisonChart = runs
-    .filter((r) => r.evaluation_metrics && typeof r.evaluation_metrics.mae === 'number')
-    .map((r) => ({
-      name: r.run_id,
-      mae: r.evaluation_metrics.mae,
-      spearman: r.evaluation_metrics.spearman ?? 0,
-    }));
-
+  const testComparison = runs.find(r => r.run_id === 'test_comparison_final')?.history_rows ?? [];
+  const unavailable = isPending ? 'Loading training records…' : error ? 'Training records unavailable.' : '';
   return (
-    <div>
-      <PageHeader
-        title="Training & Fine-Tuning"
-        subtitle="Inspect real training runs, validation metrics, calibration spreads, and Colab-imported artifacts."
-        badge={<StatusPill tone="indigo">Notebooks: 01_Output_Length · 02_Hardware_Latency</StatusPill>}
-      />
-
-      <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <SectionCard
-          title="Training Pipelines & Notebooks"
-          description="Reproducible Colab / local training workflows exporting safe NPZ + JSON + calibration artifacts."
-        >
-          <div className="space-y-3 text-sm">
-            <div className="glass-subtle p-3">
-              <div className="font-mono text-xs font-semibold text-teal-600 dark:text-teal-400">
-                notebooks/01_Output_Length_Prediction.ipynb
-              </div>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                Grouped prompt-hash splits, EMA/Median baselines, Ridge, TF-IDF+Ridge, Random Forest, XGBoost/CatBoost,
-                MiniLM/DistilBERT multi-head encoder (log1p regression + monotonic quantiles + pairwise margin ranking), and conformal calibration.
-              </p>
-            </div>
-            <div className="glass-subtle p-3">
-              <div className="font-mono text-xs font-semibold text-sky-600 dark:text-sky-400">
-                notebooks/02_Hardware_Latency_Prediction.ipynb
-              </div>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                Real PyTorch step profiling, analytical roofline baseline, log-ratio residual Ridge/MLP/GBDT training,
-                quantile bounds, and cross-hardware transfer learning (analytical-only vs head-only vs full retrain).
-              </p>
-            </div>
-          </div>
-        </SectionCard>
-
-        <SectionCard title="Validation MAE Comparison" description="Recorded validation metrics from imported/local training runs.">
-          <div className="h-56 w-full">
-            {comparisonChart.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-sm text-slate-500">
-                No training run metrics imported yet. Run a notebook or train script and import the artifact.
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={comparisonChart}>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip />
-                  <Bar dataKey="mae" name="Validation MAE" fill="#0d9488" />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </SectionCard>
+    <div className="atlas-stack model-training">
+      {error && <ModelQueryError subject="Training records" error={error} retry={() => void refetch()} />}
+      <div className="model-analysis">
+        <ComparisonChart runs={runs} unavailable={unavailable} />
+        <TrainingNotebooks />
       </div>
-
-      <SectionCard title="Recorded Training & Artifact Runs" description="Only actual executed training runs and imported artifact metrics are shown.">
-        {runs.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500">
-            No training runs recorded yet. Execute notebooks/01_Output_Length_Prediction.ipynb or 02_Hardware_Latency_Prediction.ipynb.
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200/80 uppercase text-slate-500 dark:border-slate-800">
-                  <th className="py-2 pr-3">Run / Artifact ID</th>
-                  <th className="py-2 pr-3">Type</th>
-                  <th className="py-2 pr-3">Family</th>
-                  <th className="py-2 pr-3">Dataset</th>
-                  <th className="py-2 pr-3">Hardware</th>
-                  <th className="py-2">Metrics</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200/40 dark:divide-slate-800/40">
-                {runs.map((r) => (
-                  <tr key={r.run_id}>
-                    <td className="py-2 pr-3 font-mono font-semibold">{r.run_id}</td>
-                    <td className="py-2 pr-3">{r.artifact_type}</td>
-                    <td className="py-2 pr-3">{r.model_family}</td>
-                    <td className="py-2 pr-3 font-mono">{r.dataset_version}</td>
-                    <td className="py-2 pr-3">{r.hardware_target}</td>
-                    <td className="py-2 font-mono">{JSON.stringify(r.evaluation_metrics)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </SectionCard>
+      {testComparison.length ? (
+        <ModelTable className="model-held-out" title="Held-Out Multi-Dataset Test Evaluation (Kaggle Tesla T4)"
+          subtitle="Evaluated once on the unseen prompt-hash test split after conformal quantile calibration."
+          columns={Object.values(testColumns)} count={testComparison.length}>
+          {testComparison.map((row, index) => (
+            <tr key={index}>
+              <th scope="row">{row.model || '—'}</th>
+              {Object.keys(testColumns).slice(1).map(key => <td key={key}>{row[key] || '—'}</td>)}
+            </tr>
+          ))}
+        </ModelTable>
+      ) : !unavailable && <p className="model-missing"><History size={16} />No held-out test results available.</p>}
+      <ModelTable className="model-runs" title="Recorded Training & Artifact Runs"
+        subtitle="Validated artifacts and comparison runs registered in ATLAS."
+        count={runs.length} empty={unavailable || 'No recorded training or artifact runs.'}
+        columns={['Run / Artifact ID', 'Type', 'Family', 'Dataset', 'Hardware', 'Metrics']}>
+        {runs.map((r, i) => (
+          <tr key={`${r.run_id}-${i}`}>
+            <th scope="row" aria-label={r.run_id}><TechnicalName value={r.run_id} /></th>
+            <td><TechnicalName value={r.artifact_type ?? '—'} /></td>
+            <td>{r.model_family ?? '—'}</td>
+            <td><TechnicalName value={r.dataset_version ?? '—'} /></td>
+            <td>{r.hardware_target ?? '—'}</td>
+            <td><ModelMetrics name={r.run_id} metrics={r.evaluation_metrics} metadata={{ Source: r.provenance }} /></td>
+          </tr>
+        ))}
+      </ModelTable>
     </div>
   );
 }

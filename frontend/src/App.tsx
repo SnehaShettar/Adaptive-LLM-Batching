@@ -5,13 +5,9 @@ import { Layout } from './components/Layout';
 import { OverviewPage } from './pages/OverviewPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 import { LiveSchedulerPage } from './pages/LiveSchedulerPage';
-import { AdaptiveBatchingPage } from './pages/AdaptiveBatchingPage';
 import { KVCachePage } from './pages/KVCachePage';
-import { ModelLaboratoryPage } from './pages/ModelLaboratoryPage';
-import { TrainingPage } from './pages/TrainingPage';
-import { DatasetsPage } from './pages/DatasetsPage';
-import { BenchmarkingPage } from './pages/BenchmarkingPage';
-import { ComparisonPage } from './pages/ComparisonPage';
+import { ModelManagementPage } from './pages/ModelManagementPage';
+import { BenchmarkWorkspace } from './pages/BenchmarkWorkspace';
 import { HardwareProfilerPage } from './pages/HardwareProfilerPage';
 import { AgentPage } from './pages/AgentPage';
 import { ResearchPage } from './pages/ResearchPage';
@@ -34,13 +30,13 @@ export function AppRoutes() {
         <Route path="/" element={<OverviewPage />} />
         <Route path="/playground" element={<PlaygroundPage />} />
         <Route path="/scheduler" element={<LiveSchedulerPage />} />
-        <Route path="/adaptive-batching" element={<AdaptiveBatchingPage />} />
+        <Route path="/adaptive-batching" element={<LiveSchedulerPage />} />
         <Route path="/kv-cache" element={<KVCachePage />} />
-        <Route path="/models" element={<ModelLaboratoryPage />} />
-        <Route path="/training" element={<TrainingPage />} />
-        <Route path="/datasets" element={<DatasetsPage />} />
-        <Route path="/benchmarking" element={<BenchmarkingPage />} />
-        <Route path="/comparison" element={<ComparisonPage />} />
+        <Route path="/models" element={<ModelManagementPage />} />
+        <Route path="/training" element={<ModelManagementPage />} />
+        <Route path="/datasets" element={<BenchmarkWorkspace />} />
+        <Route path="/benchmarking" element={<BenchmarkWorkspace />} />
+        <Route path="/comparison" element={<BenchmarkWorkspace />} />
         <Route path="/profiler" element={<HardwareProfilerPage />} />
         <Route path="/agent" element={<AgentPage />} />
         <Route path="/research" element={<ResearchPage />} />

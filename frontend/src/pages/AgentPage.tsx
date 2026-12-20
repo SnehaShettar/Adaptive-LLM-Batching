@@ -1,8 +1,10 @@
-import React from 'react';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Check, RotateCcw, Search, X } from 'lucide-react';
+import { Activity, Bot, ChartNoAxesCombined, Check, Clock3, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { apiFetch } from '../api/client';
-import { MetricCard, PageHeader, SectionCard, StatusPill } from '../components/GlassUI';
+import { OperationError, SectionHeading } from '../components/Operations';
+import { WorkspaceHeader } from '../components/Workspace';
+import './agent.css';
 
 interface Recommendation {
   id: string;
@@ -19,7 +21,7 @@ interface Recommendation {
 
 export function AgentPage() {
   const qc = useQueryClient();
-  const { data } = useQuery<{
+  const { data, error, isPending } = useQuery<{
     summary: string;
     analysis_overhead_ms: number;
     prediction_errors: { completed_samples: number; output_len_mae: number | null; step_latency_mape: number | null };
@@ -31,132 +33,138 @@ export function AgentPage() {
     queryFn: () => apiFetch('/api/v1/agent'),
   });
 
+  const [notice, setNotice] = useState('');
+  const [failure, setFailure] = useState<Error | null>(null);
+  const feedback = {
+    onMutate: () => { setNotice(''); setFailure(null); },
+    onError: (err: Error) => setFailure(err),
+  };
+
+  function refreshConfiguration() {
+    return Promise.all([
+      qc.invalidateQueries({ queryKey: ['agent-state'] }),
+      qc.invalidateQueries({ queryKey: ['status'] }),
+    ]);
+  }
+
   const analyzeMut = useMutation({
+    ...feedback,
     mutationFn: () => apiFetch('/api/v1/agent/analyze', { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-state'] }),
   });
 
   const approveMut = useMutation({
-    mutationFn: (id: string) => apiFetch(`/api/v1/agent/recommendations/${id}/approve`, { method: 'POST' }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['agent-state'] });
-      qc.invalidateQueries({ queryKey: ['status'] });
+    ...feedback,
+    mutationFn: (id: string) => apiFetch<{ applied: boolean; approved_advisory?: boolean }>(
+      `/api/v1/agent/recommendations/${id}/approve`, { method: 'POST' }),
+    onSuccess: result => {
+      if (result.applied) setNotice('Configuration change applied.');
+      else if (result.approved_advisory) setNotice('Advisory approved. Configuration unchanged.');
+      return refreshConfiguration();
     },
   });
 
   const rejectMut = useMutation({
+    ...feedback,
     mutationFn: (id: string) => apiFetch(`/api/v1/agent/recommendations/${id}/reject`, { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['agent-state'] }),
   });
 
   const rollbackMut = useMutation({
-    mutationFn: () => apiFetch('/api/v1/agent/rollback', { method: 'POST' }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['agent-state'] });
-      qc.invalidateQueries({ queryKey: ['status'] });
+    ...feedback,
+    mutationFn: () => apiFetch<{ rolled_back: boolean }>('/api/v1/agent/rollback', { method: 'POST' }),
+    onSuccess: result => {
+      if (result.rolled_back) setNotice('Last configuration change rolled back.');
+      return refreshConfiguration();
     },
   });
 
-  return (
-    <div>
-      <PageHeader
-        title="Optimization Agent"
-        subtitle="Out-of-loop statistical drift, anomaly, and memory-pressure advisor with explicit approval gates and rollback."
-        actions={
-          <div className="flex gap-2">
-            <button
-              onClick={() => analyzeMut.mutate()}
-              disabled={analyzeMut.isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-500"
-            >
-              <Search className="h-4 w-4" /> Run Analysis
-            </button>
-            <button
-              onClick={() => rollbackMut.mutate()}
-              disabled={rollbackMut.isPending}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-            >
-              <RotateCcw className="h-4 w-4" /> Rollback Last Change
-            </button>
+  const busy = analyzeMut.isPending || rollbackMut.isPending || approveMut.isPending || rejectMut.isPending;
+  const errors = data?.prediction_errors;
+  return <div className="atlas-stack agent-page">
+    <WorkspaceHeader title="Optimization Agent"
+      subtitle="Out-of-loop statistical drift, anomaly, and memory-pressure advisor with explicit approval gates and rollback."
+      actions={<div className="ops-actions">
+        <button className="ops-button primary" onClick={() => analyzeMut.mutate()} disabled={busy}>
+          <Search size={16} /> Run Analysis
+        </button>
+        <button className="ops-button" onClick={() => rollbackMut.mutate()} disabled={busy}>
+          <RotateCcw size={16} /> Rollback Last Change
+        </button>
+      </div>} />
+    <OperationError error={error} />
+    <OperationError error={failure} />
+    {notice && <p className="agent-notice" role="status">{notice}</p>}
+    {isPending && <p role="status">Loading agent state…</p>}
+    {data && <>
+      <div className="workspace-kpis">
+        <section className="atlas-card workspace-metric">
+          <h2>Agent Analysis Overhead <Bot size={19} /></h2>
+          <div className="workspace-value">{data.analysis_overhead_ms ?? 0}<small>ms</small></div>
+          <p>Zero overhead in critical serving loop. Analysis is timed separately.</p>
+        </section>
+        <section className="atlas-card workspace-metric">
+          <h2>Output Prediction MAE <ChartNoAxesCombined size={18} /></h2>
+          <div className="workspace-value">{errors?.output_len_mae ?? 'N/A'}</div>
+          <p>{errors?.completed_samples ?? 0} completed samples</p>
+        </section>
+        <section className="atlas-card workspace-metric">
+          <h2>Step Latency MAPE <Clock3 size={18} /></h2>
+          <div className="workspace-value">
+            {errors?.step_latency_mape == null ? 'N/A' : `${(errors.step_latency_mape * 100).toFixed(1)}%`}
           </div>
-        }
-      />
-
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <MetricCard label="Agent Analysis Overhead" value={`${data?.analysis_overhead_ms ?? 0} ms`} subtext="Zero overhead in critical serving loop" icon={<Bot className="h-4 w-4" />} accent="teal" />
-        <MetricCard label="Output Prediction MAE" value={data?.prediction_errors.output_len_mae ?? 'N/A'} subtext={`${data?.prediction_errors.completed_samples ?? 0} completed samples`} accent="sky" />
-        <MetricCard
-          label="Step Latency MAPE"
-          value={data?.prediction_errors.step_latency_mape != null ? `${(data.prediction_errors.step_latency_mape * 100).toFixed(1)}%` : 'N/A'}
-          subtext={`KV Util ${((data?.memory_pressure.utilization ?? 0) * 100).toFixed(1)}%`}
-          accent="amber"
-        />
+          <p>KV Util {((data.memory_pressure?.utilization ?? 0) * 100).toFixed(1)}%</p>
+        </section>
       </div>
-
-      <div className="mb-6 rounded-xl border border-slate-200/80 bg-white/60 p-4 text-sm dark:border-slate-800 dark:bg-slate-900/60">
-        {data?.summary}
+      <div className="atlas-card agent-summary" role="status" aria-busy={analyzeMut.isPending}>
+        <Activity size={22} />{analyzeMut.isPending ? 'Analyzing telemetry…' : data.summary}
       </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <SectionCard title="Recommendations & Approval Queue" description="No infrastructure or configuration changes apply without explicit human approval." className="lg:col-span-7">
-          <div className="space-y-3">
-            {(data?.recommendations ?? []).length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-500">Click "Run Analysis" to inspect live telemetry and prediction drift.</p>
-            ) : (
-              (data?.recommendations ?? []).map((rec) => (
-                <div key={rec.id} className="glass-subtle p-4 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <StatusPill tone={rec.severity === 'critical' ? 'rose' : rec.severity === 'warning' ? 'amber' : 'sky'}>{rec.severity}</StatusPill>
-                      <span className="font-semibold">{rec.title}</span>
-                    </div>
-                    <StatusPill tone={rec.status === 'applied' ? 'emerald' : rec.status === 'rejected' ? 'rose' : 'slate'}>
-                      {rec.status}
-                    </StatusPill>
-                  </div>
-                  <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">{rec.rationale}</p>
-                  <p className="mt-1 text-xs text-teal-600 dark:text-teal-400">Expected effect: {rec.estimated_effect} (confidence: {rec.confidence})</p>
-                  {rec.status === 'pending' && (
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        onClick={() => approveMut.mutate(rec.id)}
-                        className="inline-flex items-center gap-1 rounded bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500"
-                      >
-                        <Check className="h-3.5 w-3.5" /> Approve & Apply
-                      </button>
-                      <button
-                        onClick={() => rejectMut.mutate(rec.id)}
-                        className="inline-flex items-center gap-1 rounded border border-slate-400 px-3 py-1 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700"
-                      >
-                        <X className="h-3.5 w-3.5" /> Reject
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </SectionCard>
-
-        <SectionCard title="Approved Change & Rollback Audit Log" description="Full history of applied configuration updates." className="lg:col-span-5">
-          {(data?.config_history ?? []).length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">No configuration changes recorded yet.</p>
-          ) : (
-            <div className="space-y-2.5 text-xs">
-              {(data?.config_history ?? []).map((h) => (
-                <div key={h.id} className="glass-subtle p-3">
-                  <div className="flex items-center justify-between font-semibold">
-                    <span>#{h.id} · {h.actor}</span>
-                    <span className="font-mono text-slate-500">{h.created_at.slice(0, 19)}</span>
-                  </div>
-                  <p className="mt-1 text-slate-600 dark:text-slate-400">{h.note}</p>
-                  <div className="mt-1 font-mono text-[11px] text-slate-500">{JSON.stringify(h.config)}</div>
-                </div>
-              ))}
+      <aside className="agent-protection">
+        <strong><ShieldCheck size={18} />HUMAN-IN-THE-LOOP PROTECTION</strong>
+        Analysis is advisory. Configuration updates require explicit approval.
+      </aside>
+      <div className="agent-panels">
+        <section className="atlas-card ops-card atlas-stack">
+          <SectionHeading title="Recommendations & Approval Queue"
+            description="No infrastructure or configuration changes apply without explicit human approval." />
+          {!data.recommendations.length && <p className="ops-empty">Click "Run Analysis" to inspect live telemetry and prediction drift.</p>}
+          {data.recommendations.map(rec => <article className="recommendation" key={rec.id} data-status={rec.status}>
+            <header className="ops-row">
+              <span className="ops-tag" data-tone={rec.severity}>{rec.severity}</span>
+              <span className="ops-tag" data-tone={rec.status}>{rec.status}{rec.status === 'approved' && ' · advisory'}</span>
+            </header>
+            <h3>{rec.title}</h3>
+            <p>{rec.rationale}</p>
+            <dl>
+              <dt>Estimated effect</dt><dd>{rec.estimated_effect}</dd>
+              <dt>Confidence</dt><dd>{rec.confidence}</dd>
+            </dl>
+            <details>
+              <summary>Evidence · {rec.id}</summary>
+              <pre className="ops-json">{JSON.stringify(rec.evidence, null, 2)}</pre>
+            </details>
+            {rec.status === 'pending' && <div className="ops-actions">
+              <button className="ops-button primary" disabled={busy} onClick={() => approveMut.mutate(rec.id)}>
+                <Check size={16} />{approveMut.isPending && approveMut.variables === rec.id ? 'Approving…' : 'Approve & Apply'}
+              </button>
+              <button className="ops-button" disabled={busy} onClick={() => rejectMut.mutate(rec.id)}>
+                <X size={16} />{rejectMut.isPending && rejectMut.variables === rec.id ? 'Rejecting…' : 'Reject'}
+              </button>
+            </div>}
+          </article>)}
+        </section>
+        <section className="atlas-card ops-card agent-audit">
+          <SectionHeading title="Approved Change & Rollback Audit Log" description="Full history of applied configuration updates." />
+          {!data.config_history.length && <p className="ops-empty">No configuration changes recorded yet.</p>}
+          {data.config_history.map(h => <article key={h.id}>
+            <div className="ops-row"><strong>#{h.id} · {h.actor}</strong>
+              <time dateTime={h.created_at}>{h.created_at.slice(0, 19)}</time>
             </div>
-          )}
-        </SectionCard>
+            <p>{h.note}</p>
+            <pre className="ops-json">{JSON.stringify(h.config)}</pre>
+          </article>)}
+        </section>
       </div>
-    </div>
-  );
+    </>}
+  </div>;
 }
