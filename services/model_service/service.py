@@ -123,7 +123,8 @@ class ModelManagementService:
                     "history_rows": rows,
                     "provenance": "imported_artifact",
                 })
-        return runs
+        from adaptbatch.v3_results import training_records
+        return runs + list(training_records(self.results_dir))
 
     def record_training_run(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         os.makedirs(self.results_dir, exist_ok=True)

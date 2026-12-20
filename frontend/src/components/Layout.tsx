@@ -27,6 +27,7 @@ import { StatusPill } from './GlassUI';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/gpu-results', label: 'GPU Results · V3', icon: BarChart3 },
   { to: '/playground', label: 'Live Inference Playground', icon: Play },
   { to: '/scheduler', label: 'Live Scheduler', icon: Layers },
   { to: '/adaptive-batching', label: 'Adaptive Batching', icon: Sliders },

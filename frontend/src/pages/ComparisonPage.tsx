@@ -14,15 +14,17 @@ interface DatasetEntry {
 export function ComparisonPage() {
   const { data } = useQuery<{
     archived: Record<string, DatasetEntry>;
+    v3?: Record<string, DatasetEntry>;
     v2: Record<string, DatasetEntry>;
   }>({
     queryKey: ['historical-benchmarks'],
     queryFn: () => apiFetch('/api/v1/benchmarks/historical'),
   });
 
-  const [selectedKey, setSelectedKey] = useState<string>('gpu_combined_results');
+  const [selectedKey, setSelectedKey] = useState<string>('RTX 30 req/s · CV 1 · 2048 blocks');
 
   const allEntries: Record<string, DatasetEntry> = {
+    ...(data?.v3 ?? {}),
     ...(data?.archived ?? {}),
     ...(data?.v2 ?? {}),
   };
@@ -41,11 +43,11 @@ export function ComparisonPage() {
     <div>
       <PageHeader
         title="Performance Comparison"
-        subtitle="Side-by-side archived v1 simulation/GPU results versus newly measured v2 HARP-Batch experiments."
+        subtitle="V3 shows three-seed means. Calibration-dependent results are exploratory. Earlier experiments use different protocols."
         badge={
           active && (
             <StatusPill tone={active.archived_historical ? 'amber' : 'emerald'}>
-              {active.archived_historical ? 'ARCHIVED HISTORICAL CSV' : 'NEWLY MEASURED V2 CSV'}
+              {data?.v3?.[activeKey] ? 'V3 · THREE SEEDS' : active.archived_historical ? 'ARCHIVED HISTORICAL CSV' : 'NEWLY MEASURED V2 CSV'}
             </StatusPill>
           )
         }
@@ -64,7 +66,7 @@ export function ComparisonPage() {
                   : 'border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-400'
               }`}
             >
-              {k} {item.archived_historical ? '(archived)' : '(v2)'}
+              {k} {data?.v3?.[k] ? '(v3)' : item.archived_historical ? '(archived)' : '(v2)'}
             </button>
           );
         })}
@@ -104,7 +106,7 @@ export function ComparisonPage() {
             </SectionCard>
           </div>
 
-          <SectionCard title={`Raw Metrics Table — ${active.source_file}`} description={active.archived_historical ? 'Preserved unmodified historical CSV.' : 'Newly generated v2 experiment CSV.'}>
+          <SectionCard title={`Metrics — ${active.source_file}`} description={data?.v3?.[activeKey] ? 'Mean of 3 runs per policy, including means of run-level percentiles.' : active.archived_historical ? 'Preserved unmodified historical CSV.' : 'Newly generated v2 experiment CSV.'}>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>

@@ -76,7 +76,8 @@ class BenchmarkService:
                             "source_file": f"results/{fn}",
                             "rows": list(csv.DictReader(f)),
                         }
-        return {"archived": archived, "v2": v2_results}
+        from adaptbatch.v3_results import college_runs
+        return {"archived": archived, "v2": v2_results, "v3": college_runs(self.results_dir)}
 
     # ---- Controlled benchmark execution -----------------------------------
     def start_benchmark(self, cfg: Dict[str, Any]) -> Dict[str, Any]:

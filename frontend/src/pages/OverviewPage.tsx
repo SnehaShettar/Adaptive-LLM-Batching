@@ -48,6 +48,9 @@ export function OverviewPage() {
         }
       />
 
+      <a href="/gpu-results" className="mb-5 block rounded-xl bg-slate-900 p-4 text-white">
+        Explore recorded GPU results · RTX 4500 Ada · 126 scheduler runs and 36 Qwen trials →
+      </a>
       {stErr && <ErrorBanner message={(stErr as Error).message} />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

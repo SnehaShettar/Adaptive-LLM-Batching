@@ -24,6 +24,11 @@ export function ResearchPage() {
         badge={<StatusPill tone="indigo">{data?.algorithm_name ?? 'HARP-Batch'}</StatusPill>}
       />
 
+      <div className="mb-6">
+        <a className="font-semibold underline" href="/atlas-v3.html" target="_blank" rel="noreferrer">
+          Explore RTX 4500 Ada results · 126 scheduler runs, DistilBERT and Qwen
+        </a>
+      </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SectionCard title="Problem Statement & Motivation" description="Why v1 adaptive batching needed hardware-aware residual & uncertainty extensions.">
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{data?.problem_statement}</p>

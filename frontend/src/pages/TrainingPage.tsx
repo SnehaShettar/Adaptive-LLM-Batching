@@ -43,10 +43,11 @@ export function TrainingPage() {
     <div>
       <PageHeader
         title="Training & Fine-Tuning"
-        subtitle="Real Kaggle Tesla T4 multi-dataset training runs, 12-model comparison, and Colab GPU residual calibration."
-        badge={<StatusPill tone="indigo">4 Public Datasets · Tesla T4 GPU</StatusPill>}
+        subtitle="Kaggle model comparison and the RTX 4500 Ada DistilBERT experiment. Checkpoints remain opt-in."
+        badge={<StatusPill tone="indigo">4 public datasets · T4 and RTX 4500 Ada</StatusPill>}
       />
 
+      <a className="mb-5 block font-semibold underline" href="/atlas-v3.html#semantic">RTX 4500 Ada · DistilBERT test metrics and scheduling cost</a>
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SectionCard
           title="12-Model Output-Length Validation Comparison (Kaggle T4)"

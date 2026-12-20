@@ -1,0 +1,22 @@
+{
+  "gpu": {
+    "name": "NVIDIA RTX 4500 Ada Generation",
+    "peak_flops": 1602599919581.1177,
+    "mem_bw": 999999999999999.9,
+    "mem_bytes": 25762988032.0,
+    "mfu": 1.0,
+    "bw_eff": 1.0,
+    "step_overhead": 0.0011858547949723961,
+    "per_seq_overhead": 0.0
+  },
+  "model": {
+    "name": "gpt2-2L-64",
+    "n_params": 165632.0,
+    "n_layers": 2,
+    "hidden": 64,
+    "n_kv_heads": 4,
+    "head_dim": 16,
+    "dtype_bytes": 2
+  },
+  "mem_util": 0.9
+}

@@ -1,4 +1,10 @@
-# Adaptive Batching and Request Scheduling for LLM Inference (Version 2 Platform)
+# ATLAS V3 | Adaptive LLM batching
+
+[GPU experiment report](docs/RTX_4500_V3.md) · [Recorded runs](results/v3/runs)
+
+Open `frontend/public/atlas-v3.html` locally for an offline review. The ATLAS app has the same dashboard under GPU Results. V3 adds 126 measured RTX scheduler replays, 36 fixed-batch Qwen trials, DistilBERT evaluation and the calibration recheck. The failed calibration remains excluded from live defaults. V4 hardware validation is pending.
+
+## Existing V2 platform
 
 **Team 1 · Project No. 14** — Bhoomi B, Sneha, Sanket Y U  
 **Development Branch:** `version/Bhoomi`  

@@ -32,6 +32,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<OverviewPage />} />
+        <Route path="/gpu-results" element={<iframe title="RTX 4500 Ada experiments" src="/atlas-v3.html" className="w-full rounded-xl border-0" style={{height:'82vh'}} />} />
         <Route path="/playground" element={<PlaygroundPage />} />
         <Route path="/scheduler" element={<LiveSchedulerPage />} />
         <Route path="/adaptive-batching" element={<AdaptiveBatchingPage />} />
