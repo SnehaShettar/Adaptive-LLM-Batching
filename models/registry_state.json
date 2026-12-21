@@ -78,6 +78,48 @@
       "artifact_type": "output_length",
       "model_id": "kaggle_multi_distilbert_v2",
       "version": "2.0.0"
+    },
+    {
+      "timestamp": 1797783767.5116658,
+      "action": "fallback",
+      "artifact_type": "step_latency",
+      "previous": "residual_ridge_v2",
+      "new": null
+    },
+    {
+      "timestamp": 1797783769.624255,
+      "action": "fallback",
+      "artifact_type": "output_length",
+      "previous": "kaggle_multi_tfidf_ridge_v2",
+      "new": null
+    },
+    {
+      "timestamp": 1797783778.9822102,
+      "action": "activate",
+      "artifact_type": "output_length",
+      "previous": null,
+      "new": "kaggle_multi_tfidf_ridge_v2"
+    },
+    {
+      "timestamp": 1797783780.104199,
+      "action": "activate",
+      "artifact_type": "output_length",
+      "previous": "kaggle_multi_tfidf_ridge_v2",
+      "new": "tfidf_ridge_v2"
+    },
+    {
+      "timestamp": 1797783781.1519082,
+      "action": "activate",
+      "artifact_type": "step_latency",
+      "previous": null,
+      "new": "residual_ridge_v2"
+    },
+    {
+      "timestamp": 1797783783.7456331,
+      "action": "activate",
+      "artifact_type": "output_length",
+      "previous": "tfidf_ridge_v2",
+      "new": "kaggle_multi_tfidf_ridge_v2"
     }
   ]
 }
