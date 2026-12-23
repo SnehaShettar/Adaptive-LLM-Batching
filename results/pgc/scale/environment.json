@@ -1,0 +1,8 @@
+{
+  "gpu": "NVIDIA RTX 4500 Ada Generation",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "model": "gpt2",
+  "dtype": "float16",
+  "protocol": "Three 20s or longer windows per configuration. Repeated drained synthetic bursts. Same greedy caps, EOS off. Static groups of four. 512 KV blocks. Schedule wall time includes empty calls. Board-wide 250ms samples, energy approximate. Training and HTTP excluded."
+}

@@ -1,0 +1,10 @@
+{
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "threads": 24,
+  "gpu": "NVIDIA RTX 4500 Ada Generation",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "model": "gpt2",
+  "tf32": false,
+  "protocol": "Direct live engine. Fixed static batches. 512 KV blocks. 32 greedy output tokens each, EOS disabled. Includes submission, tokenization, scheduling, inference, decoding and synchronization. Excludes model loading, warm-ups and HTTP. No accuracy comparison."
+}

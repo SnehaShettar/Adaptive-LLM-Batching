@@ -1,0 +1,12 @@
+{
+  "completed": 336,
+  "generated_tokens": 56448,
+  "elapsed_s": 94.774,
+  "observed_tokens_per_s": 595.61,
+  "iterations": 4850,
+  "device": "cuda",
+  "model": "gpt2",
+  "scheduler": "harp",
+  "predictor": "kaggle_multi_tfidf_ridge_v2@2.0.0",
+  "note": "Server counter deltas including final drain. Assumes exclusive gateway use. Sampled timeline, not a controlled benchmark."
+}

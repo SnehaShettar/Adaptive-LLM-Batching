@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS | GPU experiments</title>
+<style>
+*{box-sizing:border-box}body{--ink:#133639;--fade:#426265;--card:#fffff1db;--gold:#94601a;--accent:#107674;--base:radial-gradient(ellipse,#fffeee 24%,#d3e9e1 76%,#86bdb9);background:var(--base) fixed;color:var(--ink);margin:0;font:16px/1.55 system-ui}
+@media(prefers-color-scheme:dark){body{--ink:#fff7dc;--fade:#b6cfcb;--card:#0a1c24dc;--gold:#e6bb76;--accent:#63d2c7;--base:radial-gradient(ellipse,#195154,#071019 87%)}}
+main{width:min(980px,94%);margin:4vw auto}section{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,36px);margin:18px 0;overflow:auto}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.15;margin:12px 0}h1{font-size:clamp(34px,5vw,60px)}h2{font-size:28px}small{letter-spacing:.13em;font-weight:700;color:var(--accent)}p{color:var(--fade)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px;border-bottom:1px solid #73999955;white-space:nowrap}th:first-child,td:first-child{text-align:left}b{color:var(--accent)}article{display:grid;grid-template-columns:90px auto 90px;gap:12px;align-items:center;margin:10px 0}article i{height:13px;border-radius:4px;background:var(--accent)}article span{text-align:right}article:first-of-type i{background:var(--gold)}
+</style><main><small>ATLAS / RECORDED EXPERIMENTS · DEC 2026</small>
+<h1>GPU performance under load</h1><p>GPT-2 · RTX 4500 Ada · PyTorch 2.8 · CUDA 12.8</p>
+<section><small>01 / FIXED BATCHES</small><h2>At batch 32, CUDA delivers 7.90× CPU throughput at FP32</h2>
+<p>Output tokens per second at batch 32</p>
+<article>CPU FP32<i style="width:8.89%"></i><span>359.2</span></article>
+<article>GPU FP32<i style="width:70.21%"></i><span>2,837.6</span></article>
+<article>GPU FP16<i style="width:100%"></i><span>4,041.5</span></article>
+<table><tr><th>Batch<th>CPU FP32<th>GPU FP32<th>GPU FP16<th>FP32 speedup
+<tr><td>1<td>49.3<td>193.7<td>202.0<td>3.93×
+<tr><td>8<td>209.9<td>1,281.4<td>1,286.6<td>6.11×
+<tr><td>32<td>359.2<td>2,837.6<td>4,041.5<td>7.90×</table>
+<p>Three-run medians. Each request generated 32 tokens. CPU used 24 PyTorch threads. TF32 was disabled. At batch 32, FP16 raised GPU throughput by 42.4% and reduced peak PyTorch allocation from 1,273 to 649 MiB. Output quality was not tested.</p></section>
+<section><small>02 / SCHEDULING · 512 KV BLOCKS</small><h2>HARP throughput levels off at larger bursts</h2>
+<table><tr><th>Requests<th>Static<th>Adaptive<th>HARP
+<tr><td>16<td>387<td>1,331<td>1,328<tr><td>32<td>403<td>2,162<td>2,310<tr><td>64<td>328<td>3,066<td>3,528<tr><td>96<td>394<td>3,534<td>3,557<tr><td>128<td>359<td>3,472<td>3,401</table>
+<p>Median tokens/s over three windows per policy. Static used groups of four. At 128 requests Adaptive led on throughput, while HARP reduced P95 time to first token from 1,109 to 656 ms.</p></section>
+<section><small>03 / HARP · 128 REQUESTS</small><h2>More cache reduced interruptions. CPU work still mattered.</h2>
+<table><tr><th>Separate paired tests<th>Tokens/s<th>P95 first token<th>P95 per token<th>Scheduling share
+<tr><td>512 blocks<td>3,400<td>679.5 ms<td>16.89 ms<td>19.1%
+<tr><td>1,536 blocks<td>3,900<td>110 ms<td>33.33 ms<td>27.5%
+<tr><td>Original CPU · 1,536<td>3,919<td>109.5 ms<td>33.33 ms<td>27.7%
+<tr><td>Faster CPU path · 1,536<td>5,298<td>94 ms<td>21.37 ms<td>4.7%</table>
+<p>Four-window medians per configuration. The larger cache eliminated observed preemptions but increased per-token latency. Indexing requests and skipping unused analytical features together improved median throughput by <b>35.2%</b> in the second test.</p></section>
+<section><small>04 / LIVE API</small><h2>336 requests completed in 94.77 seconds</h2><p>HARP generated 56,448 tokens across 4,850 iterations. The controller targeted 4, 12 and 24 outstanding requests. The 595.61 tokens/s average includes the final drain. This separate HTTP demonstration used the trained TF-IDF Ridge predictor. The controlled tests above bypassed HTTP.</p></section></main></html>

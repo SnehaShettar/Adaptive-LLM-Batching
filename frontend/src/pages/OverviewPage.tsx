@@ -69,6 +69,11 @@ export function OverviewPage() {
         ))}
       </div>
       <Performance />
+      <section className="atlas-card dataset-brief" aria-label="Recorded CUDA experiments">
+        <h2>GPU experiments · RTX 4500 Ada</h2>
+        <p>Recorded GPT-2 results · Batch 32 · <strong>7.90× GPU speedup at FP32</strong>
+          {' '}<a href="/atlas-pgc.html" target="_blank" rel="noreferrer">Compare hardware and scheduling</a></p>
+      </section>
       <section className="atlas-card dataset-brief" aria-label="Recorded V3 dataset">
         <h2>DistilBERT · V3 dataset</h2>
         <p><strong>{Object.values(v3.training.counts).reduce((sum, n) => sum + n, 0).toLocaleString('en-US')} prompt–response pairs</strong>

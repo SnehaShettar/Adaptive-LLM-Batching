@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import math
+import os
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -39,6 +40,29 @@ class CandidateEvaluation:
     kv_pressure: float = 0.0
     preemption_risk: float = 0.0
     reason: str = ""
+
+
+class _ActiveRequests(list):
+    """Ordered HARP queue. The scheduler only appends and removes live objects."""
+
+    def __init__(self):
+        super().__init__()
+        self._active = {}
+
+    def append(self, req):
+        if req.req_id in self._active:
+            raise ValueError("Duplicate running request ID")
+        super().append(req)
+        self._active[req.req_id] = req
+
+    def __contains__(self, req):
+        return self._active.get(req.req_id) is req
+
+    def remove(self, req):
+        if req not in self:
+            raise ValueError("Unknown running request")
+        super().remove(req)
+        del self._active[req.req_id]
 
 
 class HARPBatchScheduler(AdaptiveScheduler):
@@ -91,6 +115,9 @@ class HARPBatchScheduler(AdaptiveScheduler):
             predictor=pred_v2,
             **kw,
         )
+        self.fast_cpu = os.environ.get("ADAPTBATCH_FAST_CPU") == "1"
+        if self.fast_cpu:
+            self.running = _ActiveRequests()
         self.residual = residual_model or ResidualLatencyModel(self.cost)
         self.risk_kv = risk_kv_policy or RiskAwareKVPolicy(
             mode="adaptive_quantile" if use_risk_kv else "fixed",
@@ -197,7 +224,16 @@ class HARPBatchScheduler(AdaptiveScheduler):
     # ---- Step-Time Model --------------------------------------------------
     def _predict_batch(self, items: List[Tuple[int, int]]) -> Tuple[float, float, float, float, float]:
         if self.use_residual:
-            return self.residual.predict_step(items, kv_util=self.kv.utilization)
+            m = self.residual
+            # The untrained residual is exactly zero. Keep learned models on
+            # the original feature path and preserve online feedback.
+            if self.fast_cpu and items and type(m) is ResidualLatencyModel and not m.is_learned:
+                overhead, comp, mem = m.cost.breakdown(items)
+                factor = m.online_correction
+                pred = max(1e-6, max(1e-6, overhead + max(comp, mem)) * factor)
+                return (pred, max(1e-6, pred * math.exp(m.q_low_log)),
+                        max(pred, pred * math.exp(m.q_high_log)), comp * factor, mem * factor)
+            return m.predict_step(items, kv_util=self.kv.utilization)
         ovh, comp, mem = self.cost.breakdown(items)
         t = (ovh + max(comp, mem)) * (self.correction if self.use_feedback else 1.0)
         return t, 0.85 * t, 1.2 * t, comp, mem

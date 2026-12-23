@@ -1,0 +1,9 @@
+{
+  "gpu": "NVIDIA RTX 4500 Ada Generation",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "model": "gpt2",
+  "dtype": "float16",
+  "protocol": "HARP built-in predictor. Four rounds alternating 512 and 1536 KV blocks, 16 tokens/block. 96 and 128 synthetic requests, first full burst excluded per case. Same prompt mix, EOS off, greedy. Timed windows drain final burst. Board samples approximate, HTTP excluded.",
+  "seconds": 20
+}
